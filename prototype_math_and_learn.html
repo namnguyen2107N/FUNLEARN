@@ -5,29 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FUNLEARN - Học vui mỗi ngày</title>
   
-  <!-- Allowlisted Tailwind CDN for layout utilities -->
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <link rel="stylesheet" href="assets/css/tailwind.css">
   
   <!-- Tệp CSS riêng -->
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="min-h-screen w-full flex flex-col bg-[#FFF9EE] overflow-x-hidden">
+<body class="min-h-screen w-full flex flex-col bg-[#FFF9EE]">
 
   <!-- ========================================================
        GLOBAL HEADER (HIỂN THỊ KHI VÀO TRANG)
        ======================================================== -->
-  <header id="global-app-header" class="w-full bg-white/95 border-b border-amber-100/90 px-6 py-3 flex items-center justify-between sticky top-0 z-50 backdrop-blur-md shadow-xs hidden">
-    <div class="flex items-center gap-4">
+  <header id="global-app-header" class="w-full bg-white/95 border-b border-amber-100/90 px-3 sm:px-6 py-3 flex flex-wrap gap-2 items-center justify-between sticky top-0 z-50 backdrop-blur-md shadow-xs hidden">
+    <div class="flex flex-wrap items-center gap-2 sm:gap-4">
       <!-- Logo & Click to Home -->
       <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('screen-home')">
         <div class="w-11 h-11 rounded-2xl bg-[#62C9F3] flex items-center justify-center text-2xl shadow-sm animate-bounce-gentle">
           🦉
         </div>
-        <div class="flex items-center gap-2"><span class="font-black text-slate-800 text-xl tracking-tight">FUNLEARN</span><span class="hidden sm:inline-block text-[11px] font-black bg-gradient-to-r from-sky-100 via-pink-100 to-amber-100 text-slate-800 px-2.5 py-0.5 rounded-lg border border-slate-200">Học vui mỗi ngày</span></div>
+        <div class="flex items-center gap-2"><span class="font-black text-slate-800 text-xl tracking-tight">FUNLEARN</span><span class="hidden lg:inline-block text-[11px] font-black bg-gradient-to-r from-sky-100 via-pink-100 to-amber-100 text-slate-800 px-2.5 py-0.5 rounded-lg border border-slate-200">Học vui mỗi ngày</span></div>
       </div>
 
       <!-- Quick Grade Switcher -->
-      <div class="flex items-center bg-amber-100/60 p-1 rounded-2xl border border-amber-200/70 ml-2 md:ml-6">
+      <div class="prototype-grade-picker flex items-center bg-amber-100/60 p-1 rounded-2xl border border-amber-200/70">
         <button onclick="changeGrade(3)" id="btn-grade-3" class="px-2.5 sm:px-4 py-1.5 rounded-xl font-black text-xs transition-all bg-[#FFC85A] text-slate-900 shadow-sm">
           Khối 3
         </button>
@@ -41,7 +40,7 @@
     </div>
 
     <!-- Right Header Utilities -->
-    <div class="flex items-center gap-3">
+    <div class="flex flex-wrap items-center gap-3">
       <div class="flex items-center gap-2 bg-amber-50 px-3.5 py-1.5 rounded-2xl border border-amber-200 shadow-xs">
         <span class="text-lg">⭐</span>
         <span class="text-sm font-black text-amber-900" id="global-stars">145</span>
@@ -101,7 +100,7 @@
         <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 leading-tight">FUNLEARN - Học vui mỗi ngày</h2>
 
         <!-- 3 Môn Học: TOÁN - VĂN - ANH -->
-        <div class="grid grid-cols-3 gap-4 max-w-lg pt-2">
+        <div class="prototype-subjects grid grid-cols-3 gap-4 max-w-lg pt-2">
           <div class="p-4 bg-white/90 rounded-2xl border-2 border-sky-200 text-center shadow-xs flex flex-col items-center justify-center space-y-2">
             <span class="text-4xl">📐</span>
             <span class="text-base font-black text-slate-800">Toán Học</span>
@@ -377,7 +376,7 @@
           </h4>
         </div>
 
-        <div class="lg:col-span-4 p-5 bg-gradient-to-br from-amber-50 to-orange-50 rounded-3xl border-2 border-amber-200/80 text-center">
+        <div class="hidden lg:block lg:col-span-4 p-5 bg-gradient-to-br from-amber-50 to-orange-50 rounded-3xl border-2 border-amber-200/80 text-center">
           <div id="ex-illustration" class="text-6xl animate-bounce-gentle">
             📚 ✨ 🎯
           </div>
@@ -400,7 +399,7 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+      <div class="prototype-exercise-actions flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-slate-100">
         <button id="btn-ex-check" onclick="checkAnswerEngine()" class="px-8 py-4 bg-[#62C9F3] hover:bg-[#49b9e6] text-slate-900 font-black rounded-2xl text-base clay-btn flex items-center justify-center gap-2">
           <span>KIỂM TRA ĐÁP ÁN</span>
           <span>🔍</span>

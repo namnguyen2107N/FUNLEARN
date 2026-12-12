@@ -382,7 +382,9 @@ body.reduce-motion .mascot-owl {
 /* Focus styles for keyboard accessibility */
 button:focus-visible,
 input:focus-visible,
-a:focus-visible {
+textarea:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
   outline: 3px solid var(--primary-blue);
   outline-offset: 2px;
 }
@@ -419,10 +421,174 @@ a:focus-visible {
    7. RESPONSIVE DESIGN (375px MOBILE TO 1280px+ DESKTOP)
    ======================================================== */
 
-@media (max-width: 640px) {
+#global-app-header,
+body > section,
+.app-dialog {
+  overflow-wrap: anywhere;
+}
+
+.header-grades button,
+.header-brand,
+#screen-practice-hub [data-action="change-grade"],
+#btn-accessibility-toggle,
+.app-dialog button,
+#accessibility-menu button {
+  min-height: 44px;
+}
+
+#btn-accessibility-toggle,
+.app-dialog button[aria-label^="Đóng"],
+#accessibility-menu button {
+  min-width: 44px;
+  flex-shrink: 0;
+}
+
+.header-grades button,
+.report-grade-btn {
+  white-space: nowrap;
+}
+
+#screen-practice-hub [aria-pressed="true"][data-action="change-grade"] {
+  background-color: var(--sunny-yellow);
+  color: var(--navy-text);
+}
+
+#accessibility-menu {
+  inset: calc(100% + 0.5rem) 0.75rem auto auto;
+  max-width: calc(100% - 1.5rem);
+  max-height: min(60dvh, 24rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.app-dialog:not([open]) {
+  display: none;
+}
+
+.app-dialog[open] {
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.app-dialog > .clay-card {
+  min-width: 0;
+  margin-block: auto;
+}
+
+html:has(.app-dialog[open]) {
+  overflow: hidden;
+}
+
+#match-grid-container {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 5vw, 3rem);
+}
+
+.match-left-item,
+.match-right-item {
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  height: auto;
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+}
+
+#ex-tag,
+#ex-status-badge {
+  min-width: 0;
+}
+
+#ex-prompt,
+#ex-hint-text,
+#ex-solution-text {
+  white-space: pre-line;
+}
+
+.exercise-actions {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 75rem) {
+  .header-brand-tagline {
+    display: none;
+  }
+}
+
+@media (max-width: 48rem) {
+  #global-app-header {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .header-navigation,
+  .header-utilities {
+    width: 100%;
+    gap: 0.5rem;
+  }
+
+  .header-navigation {
+    justify-content: space-between;
+  }
+
+  .header-utilities > [title] {
+    padding-inline: 0.45rem;
+    gap: 0.25rem;
+  }
+
+  .header-profile {
+    flex: 1 1 6rem;
+    min-width: 0;
+  }
+
+  .header-profile > div {
+    display: none;
+  }
+
+  #header-student-name-input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    font-size: 1rem;
+  }
+
+  .exercise-mascot {
+    display: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  body > section:not(#screen-start) {
+    padding-inline: 0.75rem;
+    padding-block: 1rem;
+  }
+
+  #screen-start > header,
+  #screen-start > main {
+    padding-inline: 1rem;
+  }
+
+  .start-subjects {
+    gap: 0.5rem;
+  }
+
+  .start-subjects > div {
+    padding: 0.6rem 0.25rem;
+  }
+
   .clay-card {
     border-radius: 20px;
-    padding: 1.25rem !important;
+  }
+
+  #ex-question-card,
+  .app-dialog > .clay-card,
+  #parent-report-printable,
+  #custom-json-panel {
+    padding: 1rem;
   }
 
   .clay-btn {
@@ -431,32 +597,30 @@ a:focus-visible {
     padding-right: 1rem;
   }
 
-  /* Tap-to-Match: Compact layout with high readability on 375px screens */
   #match-grid-container {
-    gap: 1.25rem !important;
-    padding: 0.85rem !important;
+    padding: 0.5rem;
   }
 
   .match-left-item,
   .match-right-item {
     min-height: 50px;
-    height: auto;
-    padding: 0.65rem 0.85rem;
-    font-size: 0.82rem;
+    padding: 0.5rem;
+    font-size: 0.875rem;
   }
 
   .match-curve-line {
     stroke-width: 2.5px;
   }
 
-  /* Header adjustments */
-  #global-app-header {
-    padding-left: 0.75rem;
-    padding-right: 0.75rem;
+  .exercise-actions > button {
+    width: 100%;
+    padding-inline: 0.75rem;
   }
+}
 
-  .brand-name {
-    font-size: 1.1rem;
+@media (max-height: 34rem) and (max-width: 60rem) {
+  #global-app-header {
+    position: static;
   }
 }
 
@@ -464,55 +628,34 @@ a:focus-visible {
    8. @MEDIA PRINT: IN / XUẤT BÁO CÁO PDF SẠCH TRÊN KHỔ A4
    ======================================================== */
 
+#print-report {
+  display: none;
+}
+
 @media print {
-  /* Hide non-printable elements */
+  html:has(.app-dialog[open]) {
+    overflow: visible;
+  }
+
   body {
     background: #FFFFFF !important;
     color: #000000 !important;
     font-size: 11pt !important;
   }
 
-  body * {
-    visibility: hidden;
-  }
-
-  /* Only display the printable parent report container */
-  #parent-report-printable,
-  #parent-report-printable * {
-    visibility: visible !important;
-  }
-
-  #parent-report-printable {
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    background: #FFFFFF !important;
-    color: #0F172A !important;
-    box-shadow: none !important;
-    border: none !important;
-  }
-
-  /* Hide print buttons and backdrops */
-  .no-print,
-  #confetti-canvas,
-  #global-app-header,
-  #screen-start,
-  #screen-home,
-  #screen-subject-detail,
-  #screen-practice-hub,
-  #screen-exercise-room,
-  #screen-analytics,
-  #screen-badges,
-  #modal-parental-gate,
-  #modal-summary,
-  #modal-completion,
-  .modal-backdrop,
-  button,
-  .clay-btn {
+  body > :not(#print-report),
+  .no-print {
     display: none !important;
+  }
+
+  #print-report:not(:empty) {
+    display: block !important;
+  }
+
+  #print-report > div {
+    padding: 0;
+    background: #FFFFFF;
+    border: 0;
   }
 
   /* Reset shadows and cards for crisp black/white or minimal-color A4 printing */

@@ -5,34 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FUNLEARN - Học vui mỗi ngày</title>
   
-  <!-- Allowlisted Tailwind CDN for layout utilities -->
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <link rel="stylesheet" href="assets/css/tailwind.css">
   
   <!-- Claymorphism & Motion CSS -->
   <link rel="stylesheet" href="assets/css/clay-motion.css">
 </head>
-<body class="min-h-screen w-full flex flex-col bg-[#FFF9EE] overflow-x-hidden">
-
-  <!-- Canvas for 2D Confetti Celebration -->
-  <canvas id="confetti-canvas"></canvas>
+<body class="min-h-screen w-full flex flex-col bg-[#FFF9EE]">
 
   <!-- ========================================================
        GLOBAL HEADER (HIỂN THỊ KHI VÀO TRANG)
        ======================================================== -->
   <header id="global-app-header" hidden class="w-full bg-white/95 border-b border-amber-100/90 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-40 backdrop-blur-md shadow-xs hidden">
-    <div class="flex items-center gap-2 sm:gap-4">
+    <div class="header-navigation flex flex-wrap items-center gap-2 sm:gap-4">
       <!-- Logo & Click to Home -->
-      <div class="flex items-center gap-3 cursor-pointer" data-action="navigate" data-screen="screen-home" role="button" aria-label="Về trang chủ">
-        <div class="w-11 h-11 rounded-2xl bg-[#62C9F3] flex items-center justify-center shadow-sm" id="header-logo-mascot">
+      <button type="button" class="header-brand flex items-center gap-3 text-left cursor-pointer" data-action="navigate" data-screen="screen-home" aria-label="Về trang chủ FUNLEARN">
+        <span class="w-11 h-11 shrink-0 rounded-2xl bg-[#62C9F3] flex items-center justify-center shadow-sm" id="header-logo-mascot">
           <!-- Mascot SVG Injected by renderer.js -->
-        </div>
-        <div class="flex items-center gap-2">
-          <span class="brand-name font-black text-slate-800 text-lg sm:text-xl tracking-tight">FUNLEARN - Học vui mỗi ngày</span>
-        </div>
-      </div>
+        </span>
+        <span class="brand-name font-black text-slate-800 text-lg sm:text-xl tracking-tight">FUNLEARN<span class="header-brand-tagline"> - Học vui mỗi ngày</span></span>
+      </button>
 
       <!-- Quick Grade Switcher -->
-      <nav aria-label="Chọn khối lớp nhanh" class="flex items-center bg-amber-100/60 p-1 rounded-2xl border border-amber-200/70 ml-2 md:ml-6">
+      <nav aria-label="Chọn khối lớp nhanh" class="header-grades flex items-center bg-amber-100/60 p-1 rounded-2xl border border-amber-200/70">
         <button data-action="change-grade" data-grade="3" id="btn-grade-3" class="px-2.5 sm:px-4 py-1.5 rounded-xl font-black text-xs transition-all bg-[#FFC85A] text-slate-900 shadow-sm ring-2 ring-amber-300">
           Khối 3
         </button>
@@ -46,7 +40,7 @@
     </div>
 
     <!-- Right Header Utilities -->
-    <div class="flex items-center gap-2.5 relative">
+    <div class="header-utilities flex flex-wrap items-center gap-2.5">
       <!-- Stars Counter -->
       <div class="flex items-center gap-2 bg-amber-50 px-3.5 py-1.5 rounded-2xl border border-amber-200 shadow-xs" title="Số sao tích lũy">
         <span class="text-lg">⭐</span>
@@ -54,30 +48,30 @@
       </div>
 
       <!-- Login Streak Counter -->
-      <div class="hidden sm:flex items-center gap-2 bg-rose-50 px-3.5 py-1.5 rounded-2xl border border-rose-200 shadow-xs" title="Chuỗi ngày học tập">
+      <div class="header-streak flex items-center gap-2 bg-rose-50 px-3.5 py-1.5 rounded-2xl border border-rose-200 shadow-xs" title="Chuỗi ngày học tập">
         <span class="text-lg">🔥</span>
         <span class="text-sm font-black text-rose-800" id="global-streak">1 ngày</span>
       </div>
 
       <!-- Parent & Teacher Portal Button -->
-      <button data-action="open-parent-gate" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-amber-100/80 hover:bg-amber-200 text-amber-900 font-black text-xs border border-amber-300 transition clay-option" title="Góc Phụ huynh & Giáo viên">
+      <button data-action="open-parent-gate" class="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-amber-100/80 hover:bg-amber-200 text-amber-900 font-black text-xs border border-amber-300 transition clay-option" aria-label="Góc Phụ huynh & Thầy cô">
         <span class="text-base">👨‍👩‍👧</span>
         <span class="hidden md:inline">Phụ huynh</span>
       </button>
 
       <!-- Accessibility Toolbar Button (UDL 3.0) -->
-      <button id="btn-accessibility-toggle" data-action="toggle-accessibility-menu" class="w-10 h-10 rounded-2xl bg-amber-50 hover:bg-amber-100 flex items-center justify-center font-bold text-slate-700 transition clay-option text-base border border-amber-200" aria-label="Cài đặt trợ năng (UDL 3.0)" aria-expanded="false" title="Trợ năng & Cài đặt">
+      <button id="btn-accessibility-toggle" data-action="toggle-accessibility-menu" class="w-10 h-10 rounded-2xl bg-amber-50 hover:bg-amber-100 flex items-center justify-center font-bold text-slate-700 transition clay-option text-base border border-amber-200" aria-label="Cài đặt trợ năng (UDL 3.0)" aria-expanded="false" aria-controls="accessibility-menu" title="Trợ năng & Cài đặt">
         ⚙️
       </button>
 
       <!-- Accessibility Menu Dropdown -->
-      <div id="accessibility-menu" role="menu" aria-label="Cài đặt trợ năng" hidden class="hidden absolute right-0 top-14 z-50 w-72 p-5 bg-white rounded-3xl border-2 border-amber-200 shadow-2xl space-y-4 pop-anim">
+      <div id="accessibility-menu" role="group" aria-label="Cài đặt trợ năng" hidden class="hidden absolute z-50 w-72 p-5 bg-white rounded-3xl border-2 border-amber-200 shadow-2xl space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
           <div class="flex items-center gap-2">
             <span class="text-xl">♿</span>
             <h4 class="font-black text-slate-800 text-sm">Trợ năng & Hiển thị</h4>
           </div>
-          <button data-action="toggle-accessibility-menu" class="text-slate-400 hover:text-slate-700 text-xs font-bold">✕</button>
+          <button data-action="toggle-accessibility-menu" aria-label="Đóng cài đặt trợ năng" class="text-slate-600 hover:text-slate-900 text-xs font-bold">✕</button>
         </div>
 
         <div class="space-y-3 text-xs font-bold text-slate-700">
@@ -111,7 +105,7 @@
       </div>
 
       <!-- Student Avatar & Name Input -->
-      <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
+      <div class="header-profile flex items-center gap-2 pl-2 border-l border-slate-200">
         <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#62C9F3] to-[#78D9AE] p-0.5 shadow-sm shrink-0">
           <div class="w-full h-full bg-white rounded-[14px] flex items-center justify-center text-lg" id="header-avatar">
             🌱
@@ -128,6 +122,10 @@
       </div>
     </div>
   </header>
+  <div id="curriculum-status" hidden class="w-full max-w-4xl mx-auto px-4 py-3 text-sm font-bold text-amber-900">
+    <p id="curriculum-message" role="status"></p>
+    <button data-action="retry-curriculum" hidden class="px-3 py-2 mt-2 rounded-xl bg-amber-100 hover:bg-amber-200">Thử tải lại</button>
+  </div>
 
 
   <!-- ========================================================
@@ -163,7 +161,7 @@
         </h2>
 
         <!-- 3 Môn Học: TOÁN - VĂN - ANH -->
-        <div class="grid grid-cols-3 gap-4 max-w-lg pt-2">
+        <div class="start-subjects grid grid-cols-3 gap-4 max-w-lg pt-2">
           <div class="p-4 bg-white/90 rounded-2xl border-2 border-sky-200 text-center shadow-xs flex flex-col items-center justify-center space-y-2">
             <span class="text-4xl" aria-hidden="true">📐</span>
             <span class="text-base font-black text-slate-800">Toán Học</span>
@@ -202,7 +200,7 @@
               </div>
             </div>
 
-            <div data-action="change-grade" data-grade="4" id="grade-card-4" role="radio" aria-checked="false" tabindex="0" class="p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-[#FF91A8] hover:bg-pink-50/50 cursor-pointer transition flex items-center justify-between group profile-card">
+            <div data-action="change-grade" data-grade="4" id="grade-card-4" role="radio" aria-checked="false" tabindex="-1" class="p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-[#FF91A8] hover:bg-pink-50/50 cursor-pointer transition flex items-center justify-between group profile-card">
               <div class="flex items-center gap-3.5">
                 <div class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-2xl shadow-xs shrink-0">
                   🌿
@@ -214,7 +212,7 @@
               </div>
             </div>
 
-            <div data-action="change-grade" data-grade="5" id="grade-card-5" role="radio" aria-checked="false" tabindex="0" class="p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-[#FFC85A] hover:bg-amber-50/50 cursor-pointer transition flex items-center justify-between group profile-card">
+            <div data-action="change-grade" data-grade="5" id="grade-card-5" role="radio" aria-checked="false" tabindex="-1" class="p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-[#FFC85A] hover:bg-amber-50/50 cursor-pointer transition flex items-center justify-between group profile-card">
               <div class="flex items-center gap-3.5">
                 <div class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-2xl shadow-xs shrink-0">
                   🌟
@@ -452,21 +450,22 @@
             <button id="btn-tts-prompt" data-action="speak-prompt" class="w-10 h-10 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 flex items-center justify-center font-bold text-lg clay-btn shrink-0 transition" aria-label="Nghe đọc đề bài" title="Nghe đọc đề bài">
               🔊
             </button>
-            <h4 id="ex-prompt" class="text-xl lg:text-2xl font-black text-slate-800 leading-snug flex-1">
+            <h4 id="ex-prompt" tabindex="-1" class="text-xl lg:text-2xl font-black text-slate-800 leading-snug flex-1">
               Đang tải nội dung câu hỏi luyện tập...
             </h4>
           </div>
         </div>
 
         <!-- Mascot Container: Tĩnh hoàn toàn khi đọc đề (Mayer & Fiorella) -->
-        <div class="lg:col-span-4 p-5 bg-gradient-to-br from-amber-50 to-orange-50 rounded-3xl border-2 border-amber-200/80 text-center">
+        <div class="exercise-mascot lg:col-span-4 p-5 bg-gradient-to-br from-amber-50 to-orange-50 rounded-3xl border-2 border-amber-200/80 text-center">
           <div id="ex-illustration-container" class="flex items-center justify-center min-h-[72px]">
             <!-- Dynamic SVG Mascot with data-mood -->
           </div>
         </div>
       </div>
 
-      <div id="ex-answer-zone" class="pt-4 relative"></div>
+      <div id="ex-answer-zone" class="relative"></div>
+      <p id="ex-notice" role="status" hidden class="rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-900"></p>
 
       <!-- Feedback & Pedagogical Guidance zones with aria-live="polite" -->
       <div class="space-y-3 pt-2">
@@ -493,7 +492,7 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+      <div class="exercise-actions flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
         <button id="btn-ex-check" data-action="check-answer" class="px-8 py-4 bg-[#62C9F3] hover:bg-[#49b9e6] text-slate-900 font-black rounded-2xl text-base clay-btn flex items-center justify-center gap-2">
           <span>KIỂM TRA ĐÁP ÁN</span>
           <span aria-hidden="true">🔍</span>
@@ -584,7 +583,7 @@
   <!-- ========================================================
        MODAL 1: THẺ GHI NHỚ KIẾN THỨC (BƯỚC 1 CỦA BÀI HỌC)
        ======================================================== -->
-  <div id="modal-summary" role="dialog" aria-modal="true" aria-labelledby="summary-modal-title" hidden class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs hidden">
+  <dialog id="modal-summary" aria-labelledby="summary-modal-title" class="app-dialog fixed inset-0 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
     <div class="clay-card max-w-xl w-full p-6 sm:p-8 bg-white border-4 border-white shadow-2xl space-y-6 relative pop-anim">
       
       <!-- Modal Header -->
@@ -628,13 +627,14 @@
       </div>
 
     </div>
-  </div>
+  </dialog>
 
 
   <!-- ========================================================
        MODAL 2: TỔNG KẾT BÀI HỌC VÀ ĂN MỪNG THÀNH TÍCH
        ======================================================== -->
-  <div id="modal-completion" role="dialog" aria-modal="true" aria-labelledby="completion-modal-title" hidden class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs hidden">
+  <dialog id="modal-completion" aria-labelledby="completion-modal-title" class="app-dialog fixed inset-0 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
     <div class="clay-card max-w-md w-full p-6 sm:p-8 bg-white border-4 border-white shadow-2xl text-center space-y-6 relative pop-anim">
       <!-- Mascot Container -->
       <div id="completion-mascot-container" class="flex justify-center -mt-2"></div>
@@ -671,14 +671,14 @@
         </button>
       </div>
     </div>
-  </div>
+  </dialog>
 
 
   <!-- ========================================================
        MODAL 3: XÁC MINH NGƯỜI LỚN (PARENTAL GATE)
        Phép toán bảo vệ để học sinh không bấm nhầm vào khu vực quản trị
        ======================================================== -->
-  <div id="modal-parental-gate" role="dialog" aria-modal="true" aria-labelledby="gate-modal-title" hidden class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs hidden">
+  <dialog id="modal-parental-gate" aria-labelledby="gate-modal-title" class="app-dialog fixed inset-0 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
     <div class="clay-card max-w-md w-full p-6 sm:p-8 bg-white border-4 border-white shadow-2xl space-y-5 relative pop-anim">
       <div class="flex items-center justify-between border-b border-amber-100 pb-3">
         <div class="flex items-center gap-2.5">
@@ -697,7 +697,7 @@
 
       <div class="space-y-3">
         <label for="gate-answer-input" class="block text-xs font-black uppercase text-slate-600">Kết quả của phép tính:</label>
-        <input type="number" id="gate-answer-input" placeholder="Nhập số..." class="w-full h-14 px-4 text-center text-xl font-black bg-slate-50 border-2 border-slate-300 focus:border-[#62C9F3] focus:outline-none rounded-xl" autocomplete="off">
+        <input type="number" id="gate-answer-input" inputmode="numeric" placeholder="Nhập số..." class="w-full h-14 px-4 text-center text-xl font-black bg-slate-50 border-2 border-slate-300 focus:border-[#62C9F3] focus:outline-none rounded-xl" autocomplete="off">
         <p id="gate-error-message" role="alert" class="text-xs font-black text-rose-600 hidden text-center"></p>
       </div>
 
@@ -711,20 +711,20 @@
         </button>
       </div>
     </div>
-  </div>
+  </dialog>
 
 
   <!-- ========================================================
        MODAL 4: GÓC PHỤ HUYNH & GIÁO VIÊN (PARENT & TEACHER PORTAL)
        Báo cáo tiến độ A4, Nhập đề JSON tùy chỉnh, Đặt lại dữ liệu
        ======================================================== -->
-  <div id="modal-parent-portal" role="dialog" aria-modal="true" aria-labelledby="portal-modal-title" hidden class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-sm overflow-y-auto hidden">
+  <dialog id="modal-parent-portal" aria-labelledby="portal-modal-title" class="app-dialog fixed inset-0 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-sm">
     <div class="clay-card max-w-4xl w-full my-auto p-5 sm:p-8 bg-white border-4 border-white shadow-2xl space-y-6 relative pop-anim">
       
       <!-- Modal Top Header (no-print) -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 no-print">
+      <div class="flex items-start sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 no-print">
         <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center text-2xl shadow-2xs">
+          <div class="w-12 h-12 shrink-0 rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center text-2xl shadow-2xs">
             👨‍👩‍👧
           </div>
           <div>
@@ -733,15 +733,16 @@
           </div>
         </div>
 
-        <button data-action="close-parent-portal" aria-label="Đóng giao diện phụ huynh" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-black text-sm flex items-center justify-center transition self-end sm:self-center">
+        <button data-action="close-parent-portal" aria-label="Đóng giao diện phụ huynh" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-black text-sm flex items-center justify-center transition">
           ✕
         </button>
       </div>
 
       <!-- Action Toolbar (no-print) -->
+      <p id="report-load-status" role="status" hidden class="text-sm font-bold text-amber-900 no-print"></p>
       <div class="flex flex-wrap items-center justify-between gap-3 p-3 bg-amber-50/70 rounded-2xl border border-amber-200 no-print">
         <!-- Grade Switcher Tabs -->
-        <div class="flex items-center gap-1.5" role="tablist" aria-label="Chọn khối lớp báo cáo">
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Chọn khối lớp báo cáo">
           <span class="text-xs font-black text-slate-700 mr-1.5">Khối lớp:</span>
           <button data-action="change-report-grade" data-grade="3" class="report-grade-btn px-3 py-1.5 rounded-xl font-black text-xs transition bg-[#FFC85A] text-slate-900 shadow-2xs">Khối 3</button>
           <button data-action="change-report-grade" data-grade="4" class="report-grade-btn px-3 py-1.5 rounded-xl font-bold text-xs transition bg-white text-slate-600 hover:text-slate-900 border border-slate-200">Khối 4</button>
@@ -749,7 +750,7 @@
         </div>
 
         <!-- Actions: Print, Import, Reset -->
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <button data-action="print-parent-report" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs rounded-xl clay-btn flex items-center gap-1.5 shadow-2xs" title="In báo cáo ra giấy hoặc xuất file PDF">
             <span>🖨️</span>
             <span>In / Xuất PDF</span>
@@ -783,7 +784,7 @@
           <input type="file" id="custom-json-file-input" accept=".json" class="hidden">
           <button data-action="trigger-json-file" class="px-4 py-2.5 bg-white hover:bg-sky-100 text-sky-900 font-black text-xs rounded-xl border border-sky-300 transition flex items-center justify-center gap-2">
             <span>📁</span>
-            <span>Chọn tệp .json từ máy tính</span>
+            <span>Chọn tệp .json</span>
           </button>
           <span class="text-xs text-slate-400 font-bold hidden sm:inline">hoặc dán nội dung vào khung bên dưới:</span>
         </div>
@@ -807,12 +808,13 @@
         <!-- Printable Report Header -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-slate-200 pb-4">
           <div class="space-y-1">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <span class="text-xl sm:text-2xl font-black text-slate-800">FUNLEARN - Học vui mỗi ngày</span>
               <span class="text-xs font-black bg-sky-100 text-sky-900 px-2 py-0.5 rounded border border-sky-300">CT GDPT 2018</span>
             </div>
             <h4 class="text-xl sm:text-2xl font-black text-slate-900">PHIẾU ĐÁNH GIÁ NĂNG LỰC HỌC TẬP</h4>
             <p class="text-xs text-slate-600 font-bold" id="report-meta-info">Học sinh: Khối Lớp 3 • Ngày lập: --/--/----</p>
+            <p class="text-xs text-slate-600" id="report-legacy-note" hidden>Dữ liệu cũ thiếu thông tin khối lớp. Sao và huy hiệu đã tích lũy vẫn hiển thị tại trang học.</p>
           </div>
           <div class="text-left sm:text-right space-y-0.5">
             <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Trạng thái rèn luyện</span>
@@ -838,8 +840,8 @@
               <thead class="bg-slate-100 text-slate-700 font-black border-b border-slate-200">
                 <tr>
                   <th class="p-3">Môn học</th>
-                  <th class="p-3 text-center">Số câu đã làm</th>
-                  <th class="p-3 text-center">Số câu đúng</th>
+                  <th class="p-3 text-center">Lượt trả lời</th>
+                  <th class="p-3 text-center">Lượt trả lời đúng</th>
                   <th class="p-3 text-center">Tỷ lệ chính xác</th>
                   <th class="p-3">Nhận xét sư phạm</th>
                 </tr>
@@ -878,15 +880,16 @@
 
         <!-- Teacher / Parent Note Footer in Print -->
         <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between text-[11px] text-slate-500 font-medium">
-          <p>Hệ thống tự động đồng bộ theo tiến trình học tập cá nhân hóa trên FUNLEARN - Học vui mỗi ngày.</p>
+          <p>Báo cáo tổng hợp tiến độ đã lưu trên thiết bị này.</p>
           <p class="mt-1 sm:mt-0 font-bold">Xác nhận của Giáo viên / Phụ huynh: ____________________</p>
         </div>
 
       </div>
 
     </div>
-  </div>
+  </dialog>
 
+  <div id="print-report"></div>
   <!-- ES6 Modules Script Entry -->
   <script type="module" src="js/main.js"></script>
 </body>

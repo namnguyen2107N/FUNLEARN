@@ -24,23 +24,24 @@ const SCREENS = [
 ];
 
 const A11Y_STORAGE_KEY = 'funlearn_a11y_settings_v1';
+const DEFAULT_A11Y_SETTINGS = { ttsEnabled: true, largeFont: false, reducedMotion: false };
+let a11ySettings;
+let matchObserver;
 
 /**
  * Get persisted accessibility settings
  * @returns {object}
  */
 export function getA11ySettings() {
+  if (a11ySettings) return { ...a11ySettings };
   try {
     const saved = localStorage.getItem(A11Y_STORAGE_KEY);
-    if (saved) return JSON.parse(saved);
+    if (saved) a11ySettings = { ...DEFAULT_A11Y_SETTINGS, ...JSON.parse(saved) };
   } catch (e) {
     console.warn('[A11y] Could not read localStorage:', e);
   }
-  return {
-    ttsEnabled: true,
-    largeFont: false,
-    reducedMotion: false
-  };
+  a11ySettings ??= { ...DEFAULT_A11Y_SETTINGS };
+  return { ...a11ySettings };
 }
 
 /**
@@ -48,6 +49,7 @@ export function getA11ySettings() {
  * @param {object} settings
  */
 export function saveA11ySettings(settings) {
+  a11ySettings = { ...settings };
   try {
     localStorage.setItem(A11Y_STORAGE_KEY, JSON.stringify(settings));
   } catch (e) {
@@ -99,6 +101,7 @@ export function toggleA11yMenu() {
   menu.hidden = !isHidden;
   menu.classList.toggle('hidden', !isHidden);
   if (btn) btn.setAttribute('aria-expanded', String(isHidden));
+  if (!isHidden && menu.contains(document.activeElement)) btn?.focus();
 }
 
 /**
@@ -161,18 +164,16 @@ export function setMascotMood(mood) {
 /**
  * Text-to-Speech: Read question prompt out loud
  * @param {string} text
- * @param {string} lessonId
+ * @param {string} subjectKey
  */
-export function speakPrompt(text, lessonId = '') {
+export function speakPrompt(text, subjectKey) {
   if (!('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel(); // Stop prior speech
 
-  const cleanText = text.replace(/[📐📖🌍✨🎯💡⭐🔥✓✕➔]/g, '').trim();
+  const cleanText = text.replace(/[📐📖🌍✨🎯💡⭐🔥✓✕➔]/gu, '').trim();
   const utterance = new SpeechSynthesisUtterance(cleanText);
 
-  // Detect language: English for 'eng-' lessons or English questions; Vietnamese otherwise
-  const isEnglish = (lessonId && lessonId.startsWith('eng-')) || /^[A-Za-z0-9\s.,?!'"-]+$/.test(cleanText.slice(0, 30));
-  utterance.lang = isEnglish ? 'en-US' : 'vi-VN';
+  utterance.lang = subjectKey === 'tieng-anh' ? 'en-US' : 'vi-VN';
   utterance.rate = 0.9; // Slightly slower, clear for primary students
 
   const voices = window.speechSynthesis.getVoices();
@@ -188,7 +189,7 @@ export function speakPrompt(text, lessonId = '') {
  */
 export function animateFlyingStar(startEl) {
   const settings = getA11ySettings();
-  if (settings.reducedMotion) return;
+  if (settings.reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const target = document.getElementById('global-stars');
   if (!target || !startEl) return;
@@ -197,6 +198,7 @@ export function animateFlyingStar(startEl) {
   const endRect = target.getBoundingClientRect();
 
   const star = document.createElement('div');
+  star.setAttribute('aria-hidden', 'true');
   star.textContent = '⭐';
   star.style.position = 'fixed';
   star.style.left = '0';
@@ -232,6 +234,7 @@ export function animateFlyingStar(startEl) {
       { transform: 'scale(1)' }
     ], { duration: 240, easing: 'ease-out' });
   };
+  anim.oncancel = () => star.remove();
 }
 
 /**
@@ -239,16 +242,11 @@ export function animateFlyingStar(startEl) {
  */
 export function launchConfetti() {
   const settings = getA11ySettings();
-  if (settings.reducedMotion) return;
+  if (settings.reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  let canvas = document.getElementById('confetti-canvas');
-  if (!canvas) {
-    canvas = document.createElement('canvas');
-    canvas.id = 'confetti-canvas';
-    document.body.appendChild(canvas);
-  }
-
-  const ctx = canvas.getContext('2d');
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas?.getContext('2d');
+  if (!ctx) return;
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
 
@@ -276,7 +274,7 @@ export function launchConfetti() {
 
   function frame(now) {
     const elapsed = now - startTime;
-    if (elapsed > duration) {
+    if (elapsed > duration || !canvas.closest('dialog')?.open) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       return;
     }
@@ -319,6 +317,12 @@ export function launchConfetti() {
  * @param {string} targetScreenId
  */
 export function navigateScreen(targetScreenId) {
+  const target = document.getElementById(targetScreenId);
+  if (!target?.hidden) return;
+  if (targetScreenId !== 'screen-exercise-room') {
+    matchObserver?.disconnect();
+    window.speechSynthesis?.cancel();
+  }
   SCREENS.forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -345,14 +349,21 @@ export function navigateScreen(targetScreenId) {
     }
   }
 
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+export function renderCurriculumStatus(message = '', retry = false) {
+  const status = document.getElementById('curriculum-status');
+  status.hidden = !message;
+  document.getElementById('curriculum-message').textContent = message;
+  status.querySelector('button').hidden = !retry;
 }
 
 /**
  * Open and render the Step 1 Theory / Summary Card Modal
  * @param {object} lessonInfo
  */
-export function renderSummaryModal(lessonInfo) {
+export function renderSummaryModal(lessonInfo, reviewing = false) {
   const modal = document.getElementById('modal-summary');
   if (!modal || !lessonInfo) return;
 
@@ -405,19 +416,18 @@ export function renderSummaryModal(lessonInfo) {
     }
   }
 
-  modal.hidden = false;
-  modal.classList.remove('hidden');
+  const practiceButton = modal.querySelector('[data-action="start-quiz-from-summary"], [data-action="resume-quiz"]');
+  const practiceCta = practiceButton.querySelector('span');
+  practiceButton.dataset.action = reviewing ? 'resume-quiz' : 'start-quiz-from-summary';
+  practiceCta.textContent = reviewing ? 'TIẾP TỤC LÀM BÀI' : 'BẮT ĐẦU LUYỆN TẬP NGAY';
+  if (!modal.open) modal.showModal();
 }
 
 /**
  * Close the Summary Modal
  */
 export function closeSummaryModal() {
-  const modal = document.getElementById('modal-summary');
-  if (modal) {
-    modal.hidden = true;
-    modal.classList.add('hidden');
-  }
+  document.getElementById('modal-summary')?.close();
 }
 
 /**
@@ -436,15 +446,7 @@ export function renderCompletionModal({ starsEarned, totalQuestions, correctCoun
 
   const starsEl = document.getElementById('completion-stars-earned');
   if (starsEl) {
-    // Count up animation
-    starsEl.textContent = `+0 ⭐`;
-    let count = 0;
-    const step = Math.max(1, Math.floor(starsEarned / 10));
-    const interval = setInterval(() => {
-      count = Math.min(starsEarned, count + step);
-      starsEl.textContent = `+${count} ⭐`;
-      if (count >= starsEarned) clearInterval(interval);
-    }, 40);
+    starsEl.textContent = `+${starsEarned} ⭐`;
   }
 
   const rateEl = document.getElementById('completion-correct-rate');
@@ -452,8 +454,7 @@ export function renderCompletionModal({ starsEarned, totalQuestions, correctCoun
     rateEl.textContent = `${correctCount}/${totalQuestions}`;
   }
 
-  modal.hidden = false;
-  modal.classList.remove('hidden');
+  if (!modal.open) modal.showModal();
 
   // Shoot confetti celebration
   launchConfetti();
@@ -463,11 +464,7 @@ export function renderCompletionModal({ starsEarned, totalQuestions, correctCoun
  * Close Completion Modal
  */
 export function closeCompletionModal() {
-  const modal = document.getElementById('modal-completion');
-  if (modal) {
-    modal.hidden = true;
-    modal.classList.add('hidden');
-  }
+  document.getElementById('modal-completion')?.close();
 }
 
 /**
@@ -506,14 +503,15 @@ export function renderHeader(state) {
   [3, 4, 5].forEach(num => {
     const btn = document.getElementById(`btn-grade-${num}`);
     if (!btn) return;
-    if (num === state.studentGrade) {
-      btn.className = 'px-4 py-1.5 rounded-xl font-black text-xs transition-all bg-[#FFC85A] text-slate-900 shadow-sm ring-2 ring-amber-300';
+    const active = num === state.studentGrade;
+    if (btn.getAttribute('aria-pressed') === String(active)) return;
+    btn.setAttribute('aria-pressed', String(active));
+    if (active) {
+      btn.className = 'px-2.5 sm:px-4 py-1.5 rounded-xl font-black text-xs transition-all bg-[#FFC85A] text-slate-900 shadow-sm ring-2 ring-amber-300';
     } else {
-      btn.className = 'px-4 py-1.5 rounded-xl font-bold text-xs text-slate-600 hover:text-slate-900 transition-all';
+      btn.className = 'px-2.5 sm:px-4 py-1.5 rounded-xl font-bold text-xs text-slate-600 hover:text-slate-900 transition-all';
     }
   });
-
-  applyA11ySettings();
 }
 
 /**
@@ -530,6 +528,8 @@ export function renderStartScreen(selectedGrade) {
   [3, 4, 5].forEach(num => {
     const card = document.getElementById(`grade-card-${num}`);
     if (!card) return;
+    card.setAttribute('aria-checked', String(num === selectedGrade));
+    card.tabIndex = num === selectedGrade ? 0 : -1;
     card.classList.remove(
       'border-[#62C9F3]', 'bg-sky-50/70',
       'border-[#FF91A8]', 'bg-pink-50/70',
@@ -552,21 +552,20 @@ export function renderStartScreen(selectedGrade) {
  * @param {object} gradeData
  */
 export function renderSubjectDetail(state, gradeData) {
-  if (!gradeData || !gradeData.subjects) return;
-  const sub = gradeData.subjects[state.activeSubject];
-  if (!sub) return;
+  const sub = gradeData?.subjects?.[state.activeSubject];
 
   const titleEl = document.getElementById('subpage-title');
   if (titleEl) {
-    titleEl.textContent = `${sub.title || 'Môn Học'}`;
+    titleEl.textContent = sub?.title || `Môn học Khối ${state.studentGrade}`;
   }
 
   const iconEl = document.getElementById('subpage-icon');
-  if (iconEl) iconEl.textContent = sub.icon || '📚';
+  if (iconEl) iconEl.textContent = sub?.icon || '📚';
 
   const container = document.getElementById('subpage-lessons-list');
   if (!container) return;
   container.replaceChildren();
+  if (!sub) return;
 
   const fragment = document.createDocumentFragment();
 
@@ -575,7 +574,7 @@ export function renderSubjectDetail(state, gradeData) {
     const card = document.createElement('div');
 
     if (isCompleted) {
-      card.className = 'clay-card-nested p-5 border-l-6 border-l-emerald-500 bg-white flex items-center justify-between';
+      card.className = 'clay-card-nested p-5 border-l-6 border-l-emerald-500 bg-white flex flex-wrap items-center justify-between gap-3';
 
       const left = document.createElement('div');
       left.className = 'flex items-center gap-3';
@@ -659,14 +658,18 @@ export function renderSubjectDetail(state, gradeData) {
  */
 export function renderPracticeHub(state, gradeData) {
   const g = state.studentGrade;
+  document.querySelectorAll('#screen-practice-hub [data-action="change-grade"]').forEach(button => {
+    button.setAttribute('aria-pressed', String(Number(button.dataset.grade) === g));
+  });
   const gradeLabelEl = document.getElementById('practice-hub-grade-badge');
   if (gradeLabelEl) {
     gradeLabelEl.textContent = `Đang chọn Khối ${g}`;
   }
 
   const container = document.getElementById('practice-hub-dynamic-cards');
-  if (!container || !gradeData || !gradeData.subjects) return;
+  if (!container) return;
   container.replaceChildren();
+  if (!gradeData?.subjects) return;
 
   const subjects = gradeData.subjects;
   const toan = subjects.toan?.lessons?.[0];
@@ -851,7 +854,10 @@ export function renderBadges() {
  * @param {object} session
  * @param {object} gradeData
  */
-export function renderQuestionStage(session, gradeData) {
+export function renderQuestionStage(session) {
+  matchObserver?.disconnect();
+  window.speechSynthesis?.cancel();
+  renderQuestionNotice();
   const q = session.getCurrentQuestion();
   if (!q) return;
 
@@ -965,18 +971,20 @@ export function renderQuestionStage(session, gradeData) {
 
       btn.dataset.action = 'select-choice';
       btn.dataset.id = opt.id;
+      btn.setAttribute('aria-pressed', 'false');
 
       const left = document.createElement('div');
-      left.className = 'flex items-center gap-3';
+      left.className = 'flex min-w-0 items-center gap-3';
       const badge = document.createElement('span');
-      badge.className = 'w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-sm font-black text-slate-700';
+      badge.className = 'w-8 h-8 shrink-0 rounded-xl bg-slate-100 flex items-center justify-center text-sm font-black text-slate-700';
       badge.textContent = opt.id;
       const text = document.createElement('span');
       text.textContent = opt.text;
       left.append(badge, text);
 
       const dot = document.createElement('div');
-      dot.className = 'w-7 h-7 rounded-full border-2 border-slate-300 flex items-center justify-center text-sm font-black indicator-dot';
+      dot.className = 'w-7 h-7 shrink-0 rounded-full border-2 border-slate-300 flex items-center justify-center text-sm font-black indicator-dot';
+      dot.setAttribute('aria-hidden', 'true');
 
       btn.append(left, dot);
       grid.appendChild(btn);
@@ -995,13 +1003,13 @@ export function renderQuestionStage(session, gradeData) {
     const input = document.createElement('input');
     input.type = 'text';
     input.id = 'ex-input-field';
+    input.enterKeyHint = 'done';
     input.className = 'w-full h-16 px-6 text-2xl font-black text-center text-slate-900 bg-white border-2 border-slate-300 focus:border-[#62C9F3] focus:outline-none rounded-2xl shadow-inner';
     input.placeholder = 'Nhập câu trả lời...';
 
     container.append(label, input);
     answerZone.appendChild(container);
 
-    setTimeout(() => input.focus(), 120);
   } else if (qType === 'match') {
     renderMatchInteraction(answerZone, q, session);
   }
@@ -1016,8 +1024,12 @@ export function renderQuestionStage(session, gradeData) {
  * @param {object} session
  */
 function renderMatchInteraction(container, q, session) {
+  const instructions = document.createElement('p');
+  instructions.className = 'mb-3 text-sm font-bold text-slate-600';
+  instructions.textContent = 'Chọn một mục ở Cột A, rồi chọn mục tương ứng ở Cột B. Chọn lại mục đã ghép ở Cột B để bỏ ghép.';
+
   const outer = document.createElement('div');
-  outer.className = 'grid grid-cols-1 md:grid-cols-2 gap-8 p-4 bg-slate-50/70 rounded-3xl border-2 border-slate-200 relative';
+  outer.className = 'p-4 bg-slate-50/70 rounded-3xl border-2 border-slate-200 relative';
   outer.id = 'match-grid-container';
 
   // SVG Overlay for drawing Bezier connecting curves
@@ -1031,7 +1043,7 @@ function renderMatchInteraction(container, q, session) {
   leftCol.id = 'match-left-col';
   const leftHeader = document.createElement('p');
   leftHeader.className = 'text-xs font-black uppercase text-slate-500';
-  leftHeader.textContent = 'CỘT A (CHỌN ĐỂ GHÉP / BẤM LẠI ĐỂ BỎ CHỌN)';
+  leftHeader.textContent = 'Cột A';
   leftCol.appendChild(leftHeader);
 
   const rightCol = document.createElement('div');
@@ -1039,13 +1051,34 @@ function renderMatchInteraction(container, q, session) {
   rightCol.id = 'match-right-col';
   const rightHeader = document.createElement('p');
   rightHeader.className = 'text-xs font-black uppercase text-slate-500';
-  rightHeader.textContent = 'CỘT B (CHẠM ĐỂ GHÉP / CHẠM ĐỂ HỦY GHÉP)';
+  rightHeader.textContent = 'Cột B';
   rightCol.appendChild(rightHeader);
 
-  // 1. Render Left Column (items keep their defined order)
-  (q.pairs || []).forEach(p => {
+  const pairNumbers = new Map(q.pairs.map((pair, index) => [pair.id, index + 1]));
+  function updateMatches() {
+    const leftByRight = new Map(Object.entries(session.matchedPairs).map(([left, right]) => [right, left]));
+    leftCol.querySelectorAll('.match-left-item').forEach(button => {
+      const id = button.dataset.id;
+      const active = id === session.activeMatchLeft;
+      const paired = Object.hasOwn(session.matchedPairs, id);
+      button.setAttribute('aria-pressed', String(active));
+      button.classList.toggle('bg-sky-100', active);
+      button.classList.toggle('border-emerald-500', paired);
+      button.querySelector('.match-left-status').textContent = active ? 'Đang chọn' : (paired ? `Cặp ${pairNumbers.get(id)}` : 'Chọn');
+    });
+    rightCol.querySelectorAll('.match-right-item').forEach(button => {
+      const left = leftByRight.get(button.dataset.match);
+      const paired = left !== undefined;
+      button.classList.toggle('border-emerald-500', paired);
+      button.classList.toggle('bg-emerald-50', paired);
+      button.querySelector('.match-status').textContent = paired ? `Cặp ${pairNumbers.get(left)}` : 'Ghép';
+    });
+    drawMatchBezierCurves(outer, session);
+  }
+
+  q.pairs.forEach(p => {
     const lBtn = document.createElement('button');
-    lBtn.className = 'w-full h-14 px-5 rounded-2xl border-2 border-slate-200 bg-white font-extrabold text-slate-800 text-sm flex items-center justify-between clay-option match-left-item transition';
+    lBtn.className = 'w-full rounded-2xl border-2 border-slate-200 bg-white font-extrabold text-slate-800 text-sm flex items-center justify-between clay-option match-left-item transition';
     lBtn.dataset.id = p.id;
     const lText = document.createElement('span');
     lText.textContent = p.left;
@@ -1055,72 +1088,46 @@ function renderMatchInteraction(container, q, session) {
     lBtn.append(lText, lBadge);
 
     lBtn.addEventListener('click', () => {
-      const isSelected = session.toggleMatchLeft(p.id);
-      document.querySelectorAll('.match-left-item').forEach(b => {
-        b.classList.remove('border-[#62C9F3]', 'bg-sky-100', 'ring-2', 'ring-[#62C9F3]/30');
-        const st = b.querySelector('.match-left-status');
-        if (st) st.textContent = 'Chọn';
-      });
-
-      if (isSelected) {
-        lBtn.classList.add('border-[#62C9F3]', 'bg-sky-100', 'ring-2', 'ring-[#62C9F3]/30');
-        lBadge.textContent = 'Đang chọn ✦';
-      }
+      session.toggleMatchLeft(p.id);
+      updateMatches();
     });
     leftCol.appendChild(lBtn);
   });
 
   // 2. Render Right Column: SHUFFLED order so answers are NOT in the same row!
-  const rightPairs = typeof session.getShuffledRightPairs === 'function'
-    ? session.getShuffledRightPairs(q)
-    : [...(q.pairs || [])];
+  const rightPairs = session.getShuffledRightPairs(q);
 
   rightPairs.forEach(p => {
     const rBtn = document.createElement('button');
-    rBtn.className = 'w-full h-14 px-5 rounded-2xl border-2 border-slate-200 bg-white font-extrabold text-slate-800 text-sm flex items-center justify-between clay-option match-right-item transition';
+    rBtn.className = 'w-full rounded-2xl border-2 border-slate-200 bg-white font-extrabold text-slate-800 text-sm flex items-center justify-between clay-option match-right-item transition';
     rBtn.dataset.match = p.id;
     const rText = document.createElement('span');
     rText.textContent = p.right;
     const rStatus = document.createElement('span');
-    rStatus.className = 'match-status text-xs text-slate-400';
-    rStatus.textContent = 'Ghép vào đây';
+    rStatus.className = 'match-status text-xs text-slate-600';
+    rStatus.textContent = 'Ghép';
     rBtn.append(rText, rStatus);
 
     rBtn.addEventListener('click', () => {
-      // Unpair if already paired and no active left item
-      const isPaired = Object.values(session.matchedPairs).includes(p.id);
-      if (isPaired && !session.activeMatchLeft) {
+      if (session.activeMatchLeft) {
+        session.setMatch(session.activeMatchLeft, p.id);
+      } else if (Object.values(session.matchedPairs).includes(p.id)) {
         session.unpairMatch(p.id);
-        rBtn.classList.remove('border-emerald-500', 'bg-emerald-50', 'ring-2', 'ring-emerald-200');
-        rStatus.textContent = 'Ghép vào đây';
-        drawMatchBezierCurves(outer, session);
+      } else {
+        renderQuestionNotice('Em hãy chọn một mục ở Cột A trước nhé!');
         return;
       }
-
-      if (!session.activeMatchLeft) {
-        alert('Em hãy bấm chọn một mục ở Cột A trước nhé!');
-        return;
-      }
-
-      session.setMatch(session.activeMatchLeft, p.id);
-      rBtn.classList.add('border-emerald-500', 'bg-emerald-50');
-      rStatus.textContent = '✓ Đã ghép';
-
-      // Clear left highlights
-      document.querySelectorAll('.match-left-item').forEach(b => {
-        b.classList.remove('border-[#62C9F3]', 'bg-sky-100', 'ring-2', 'ring-[#62C9F3]/30');
-        const st = b.querySelector('.match-left-status');
-        if (st) st.textContent = 'Chọn';
-      });
-
-      // Draw SVG connecting Bezier Curve
-      drawMatchBezierCurves(outer, session);
+      updateMatches();
     });
     rightCol.appendChild(rBtn);
   });
 
   outer.append(leftCol, rightCol);
-  container.appendChild(outer);
+  container.append(instructions, outer);
+  updateMatches();
+  matchObserver = new ResizeObserver(() => drawMatchBezierCurves(outer, session));
+  outer.querySelectorAll('button').forEach(button => matchObserver.observe(button));
+  matchObserver.observe(outer);
 }
 
 /**
@@ -1133,11 +1140,11 @@ function drawMatchBezierCurves(outer, session) {
   if (!svg) return;
   svg.replaceChildren();
 
-  const outerRect = outer.getBoundingClientRect();
+  const outerRect = svg.getBoundingClientRect();
 
   Object.entries(session.matchedPairs).forEach(([leftId, rightId]) => {
-    const lBtn = outer.querySelector(`.match-left-item[data-id="${leftId}"]`);
-    const rBtn = outer.querySelector(`.match-right-item[data-match="${rightId}"]`);
+    const lBtn = outer.querySelector(`.match-left-item[data-id="${CSS.escape(leftId)}"]`);
+    const rBtn = outer.querySelector(`.match-right-item[data-match="${CSS.escape(rightId)}"]`);
     if (!lBtn || !rBtn) return;
 
     const lRect = lBtn.getBoundingClientRect();
@@ -1162,12 +1169,19 @@ function drawMatchBezierCurves(outer, session) {
   });
 }
 
+export function renderQuestionNotice(message = '') {
+  const notice = document.getElementById('ex-notice');
+  notice.hidden = !message;
+  notice.textContent = message;
+}
+
 /**
  * Render 3-Tier Pedagogical Feedback (Chống Soft-Lock)
  * @param {object} result
  * @param {object} session
  */
 export function renderFeedback(result, session) {
+  renderQuestionNotice();
   const card = document.getElementById('ex-question-card');
   const feedbackBox = document.getElementById('ex-feedback-box');
   const hintBox = document.getElementById('ex-hint-box');
@@ -1219,11 +1233,6 @@ export function renderFeedback(result, session) {
     // Flying Star reward animation
     animateFlyingStar(feedbackBox);
 
-    // Disable all options/inputs so child cannot accidentally alter them
-    document.querySelectorAll('.option-item, #ex-input-field, .match-left-item, .match-right-item').forEach(el => {
-      el.disabled = true;
-    });
-
   } else {
     // INCORRECT ANSWER (3-TIER GUIDANCE)
     if (card) {
@@ -1236,6 +1245,19 @@ export function renderFeedback(result, session) {
     feedbackBox.replaceChildren();
 
     const tier = result.tier || result.attempts || 1;
+    if (result.wrongChoice) {
+      const wrongBtn = document.querySelector(`.option-item[data-id="${CSS.escape(result.wrongChoice)}"]`);
+      if (wrongBtn) {
+        wrongBtn.classList.remove('border-[#62C9F3]', 'bg-sky-50', 'ring-2', 'ring-[#62C9F3]/30');
+        wrongBtn.setAttribute('aria-pressed', 'false');
+        const dot = wrongBtn.querySelector('.indicator-dot');
+        if (dot) dot.textContent = tier === 1 ? '✕' : '';
+        if (tier === 1) {
+          wrongBtn.classList.add('border-rose-200', 'bg-slate-100', 'text-slate-400', 'line-through', 'opacity-45', 'cursor-not-allowed');
+          wrongBtn.disabled = true;
+        }
+      }
+    }
 
     if (tier === 1) {
       // TẦNG 1: Động viên nhẹ nhàng, làm mờ phương án sai, CHƯA hiện gợi ý
@@ -1249,18 +1271,6 @@ export function renderFeedback(result, session) {
       h5.textContent = result.message;
       info.appendChild(h5);
       feedbackBox.append(icon, info);
-
-      // Dim the wrongly selected option
-      if (result.wrongChoice) {
-        const wrongBtn = document.querySelector(`.option-item[data-id="${result.wrongChoice}"]`);
-        if (wrongBtn) {
-          wrongBtn.classList.remove('border-[#62C9F3]', 'bg-sky-50', 'ring-2', 'ring-[#62C9F3]/30');
-          wrongBtn.classList.add('border-rose-200', 'bg-slate-100', 'text-slate-400', 'line-through', 'opacity-45', 'cursor-not-allowed');
-          wrongBtn.disabled = true;
-          const dot = wrongBtn.querySelector('.indicator-dot');
-          if (dot) dot.textContent = '✕';
-        }
-      }
 
       // Soft-shake match grid if matching error
       const matchGrid = document.getElementById('match-grid-container');
@@ -1306,7 +1316,7 @@ export function renderFeedback(result, session) {
       if (solutionBox && solutionText) {
         solutionBox.hidden = false;
         solutionBox.classList.remove('hidden');
-        solutionText.textContent = `[Đáp án: ${result.correctAnswer}] • Hướng dẫn: ${result.hint}`;
+        solutionText.textContent = `Đáp án: ${result.correctAnswer}\nHướng dẫn: ${result.hint}`;
       }
 
       // Unlock Next Question Button so child is NOT trapped!
@@ -1326,20 +1336,28 @@ export function renderFeedback(result, session) {
       }
     }
   }
-}
 
+  if (session.isAnswered || session.isRevealed) {
+    document.querySelectorAll('#ex-answer-zone button, #ex-input-field').forEach(el => {
+      el.disabled = true;
+    });
+    btnNext?.focus({ preventScroll: true });
+  }
+}
 /**
  * Handle visual selection of choice option
  * @param {HTMLElement} btn
  */
 export function highlightSelectedChoice(btn) {
   document.querySelectorAll('.option-item:not([disabled])').forEach(b => {
+    b.setAttribute('aria-pressed', 'false');
     b.classList.remove('border-[#62C9F3]', 'bg-sky-50', 'ring-2', 'ring-[#62C9F3]/30');
     const dot = b.querySelector('.indicator-dot');
     if (dot) dot.textContent = '';
   });
 
   btn.classList.add('border-[#62C9F3]', 'bg-sky-50', 'ring-2', 'ring-[#62C9F3]/30');
+  btn.setAttribute('aria-pressed', 'true');
   const dot = btn.querySelector('.indicator-dot');
   if (dot) dot.textContent = '●';
 }
@@ -1365,26 +1383,20 @@ export function renderParentalGate(challenge) {
   if (promptEl) promptEl.textContent = challenge.prompt;
   if (inputEl) {
     inputEl.value = '';
-    setTimeout(() => inputEl.focus(), 150);
   }
   if (errorEl) {
     errorEl.textContent = '';
     errorEl.classList.add('hidden');
   }
 
-  modal.hidden = false;
-  modal.classList.remove('hidden');
+  if (!modal.open) modal.showModal();
 }
 
 /**
  * Close Parental Math Challenge Gate Modal
  */
 export function closeParentalGate() {
-  const modal = document.getElementById('modal-parental-gate');
-  if (modal) {
-    modal.hidden = true;
-    modal.classList.add('hidden');
-  }
+  document.getElementById('modal-parental-gate')?.close();
 }
 
 /**
@@ -1404,20 +1416,20 @@ export function showParentalGateError(msg) {
  * @param {object} reportData
  * @param {number} activeGrade
  */
-export function renderParentPortal(reportData, activeGrade = 3) {
-  const modal = document.getElementById('modal-parent-portal');
-  if (!modal || !reportData) return;
-
-  // 1. Grade Switcher Highlight
+export function renderReportGrade(activeGrade) {
   document.querySelectorAll('.report-grade-btn').forEach(btn => {
     const g = Number(btn.dataset.grade);
+    btn.setAttribute('aria-pressed', String(g === activeGrade));
     if (g === activeGrade) {
       btn.className = 'report-grade-btn px-3 py-1.5 rounded-xl font-black text-xs transition bg-[#FFC85A] text-slate-900 shadow-2xs';
     } else {
       btn.className = 'report-grade-btn px-3 py-1.5 rounded-xl font-bold text-xs transition bg-white text-slate-600 hover:text-slate-900 border border-slate-200';
     }
   });
+}
 
+export function renderParentPortal(reportData, activeGrade) {
+  document.getElementById('report-legacy-note').hidden = !reportData.hasLegacyHistory;
   // 2. Report Meta Info
   const metaEl = document.getElementById('report-meta-info');
   if (metaEl) {
@@ -1430,7 +1442,7 @@ export function renderParentPortal(reportData, activeGrade = 3) {
   const statusEl = document.getElementById('report-overall-status');
   if (statusEl) {
     const isGood = reportData.overallRate >= 60 || reportData.totalAnswered >= 10;
-    statusEl.textContent = isGood ? '✓ Đang học tập tích cực' : '🌱 Cần rèn luyện thêm';
+    statusEl.textContent = reportData.totalAnswered === 0 ? 'Chưa có lượt trả lời' : (isGood ? '✓ Đang học tập tích cực' : '🌱 Cần rèn luyện thêm');
     statusEl.className = isGood 
       ? 'inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 font-black text-xs border border-emerald-300'
       : 'inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-black text-xs border border-amber-300';
@@ -1442,9 +1454,9 @@ export function renderParentPortal(reportData, activeGrade = 3) {
     kpiBox.replaceChildren();
 
     const kpiItems = [
-      { label: 'Tổng số câu đã làm', val: `${reportData.totalAnswered} câu`, icon: '📝', bg: 'bg-sky-50', border: 'border-sky-200', text: 'text-sky-950' },
+      { label: 'Số lượt trả lời', val: `${reportData.totalAnswered} lượt`, icon: '📝', bg: 'bg-sky-50', border: 'border-sky-200', text: 'text-sky-950' },
       { label: 'Tỷ lệ đúng lần đầu', val: `${reportData.firstTryRate}%`, icon: '🎯', bg: 'bg-emerald-50', border: 'border-emerald-200', text: 'text-emerald-950' },
-      { label: 'Tổng sao tích lũy', val: `${reportData.stars} ⭐`, icon: '⭐', bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-950' },
+      { label: 'Sao của khối', val: `${reportData.stars} ⭐`, icon: '⭐', bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-950' },
       { label: 'Chuỗi ngày học', val: `${reportData.streakDays} ngày`, icon: '🔥', bg: 'bg-rose-50', border: 'border-rose-200', text: 'text-rose-950' }
     ];
 
@@ -1540,19 +1552,6 @@ export function renderParentPortal(reportData, activeGrade = 3) {
     reviewList.appendChild(frag);
   }
 
-  modal.hidden = false;
-  modal.classList.remove('hidden');
-}
-
-/**
- * Close Parent & Teacher Portal Modal
- */
-export function closeParentPortal() {
-  const modal = document.getElementById('modal-parent-portal');
-  if (modal) {
-    modal.hidden = true;
-    modal.classList.add('hidden');
-  }
 }
 
 /**
@@ -1581,16 +1580,5 @@ export function renderCustomJsonFeedback(result) {
     feedbackEl.className = 'text-xs font-black text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200';
   } else {
     feedbackEl.className = 'text-xs font-black text-rose-700 bg-rose-50 px-3 py-1 rounded-lg border border-rose-200';
-  }
-}
-
-/**
- * Redraw Bezier Curves for Tap-to-Match on window resize
- * @param {object} session
- */
-export function redrawMatchCurves(session) {
-  const outer = document.getElementById('match-grid-container');
-  if (outer && session && session.matchedPairs) {
-    drawMatchBezierCurves(outer, session);
   }
 }

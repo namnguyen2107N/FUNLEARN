@@ -16,6 +16,9 @@ let sessionCorrectCount = 0;
 let sessionStarsEarned = 0;
 let activeAdultGateAnswer = null;
 let activeReportGrade = 3;
+let curriculumRequest = 0;
+let reportRequest = 0;
+const curriculumScreens = new Set(['screen-subject-detail', 'screen-practice-hub', 'screen-analytics']);
 
 /**
  * Open Adult Gate with random multiplication question (Mục bảo vệ phụ huynh)
@@ -32,9 +35,10 @@ function openAdultGate() {
  */
 async function verifyAdultGate() {
   const input = document.getElementById('gate-answer-input');
-  const val = input ? parseInt(input.value.trim(), 10) : NaN;
+  const val = input?.valueAsNumber;
 
   if (val === activeAdultGateAnswer) {
+    activeAdultGateAnswer = null;
     renderer.closeParentalGate();
     const state = store.getState();
     await openParentPortal(state.studentGrade);
@@ -57,70 +61,84 @@ async function verifyAdultGate() {
  * @param {number} grade
  */
 async function openParentPortal(grade) {
-  activeReportGrade = Number(grade) || store.getState().studentGrade;
-  let targetData = currentGradeData;
-  if (!targetData || targetData.grade !== activeReportGrade) {
-    try {
-      targetData = await store.fetchGradeData(activeReportGrade);
-    } catch (err) {
-      console.error('[Main] Could not fetch report grade data:', err);
-    }
-  }
+  const request = ++reportRequest;
+  activeReportGrade = grade;
+  const portal = document.getElementById('modal-parent-portal');
+  const status = document.getElementById('report-load-status');
+  const printable = document.getElementById('parent-report-printable');
+  const printButton = portal.querySelector('[data-action="print-parent-report"]');
+  renderer.renderReportGrade(grade);
+  status.textContent = `Đang tải báo cáo Khối ${grade}…`;
+  status.hidden = false;
+  printable.hidden = true;
+  printButton.disabled = true;
+  if (!portal.open) portal.showModal();
 
-  const reportData = store.getParentReportData(activeReportGrade, targetData);
-  renderer.renderParentPortal(reportData, activeReportGrade);
+  try {
+    const data = await store.fetchGradeData(grade);
+    if (request !== reportRequest || !portal.open) return;
+    renderer.renderParentPortal(store.getParentReportData(grade, data), grade);
+    printable.hidden = false;
+    printButton.disabled = false;
+    status.hidden = true;
+  } catch (error) {
+    if (request !== reportRequest || !portal.open) return;
+    console.error('[Main] Could not load report:', error);
+    status.textContent = `Chưa tải được báo cáo Khối ${grade}. Hãy bấm lại nút chọn khối để thử tải.`;
+  }
 }
 
 /**
  * Re-render UI components on state change
  * @param {object} state
  * @param {string} event
- * @param {any} payload
  */
-async function handleStateChange(state, event, payload) {
-  // Always update header metrics & home greeting
+function handleStateChange(state, event) {
   renderer.renderHeader(state);
+  if (event === 'NAME_CHANGED' || event === 'ANSWER_RECORDED' || event === 'LESSON_COMPLETED' || event === 'STREAK_UPDATED') return;
 
-  if (event === 'NAME_CHANGED') {
+  const request = ++curriculumRequest;
+  renderer.renderStartScreen(state.studentGrade);
+  renderer.navigateScreen(state.currentScreen);
+  renderer.renderCurriculumStatus();
+
+  if (state.currentScreen === 'screen-badges') renderer.renderBadges();
+  if (!curriculumScreens.has(state.currentScreen)) {
+    if (state.currentScreen !== 'screen-exercise-room') {
+      store.fetchGradeData(state.studentGrade).catch(() => {});
+    }
     return;
   }
 
-  // If grade changed or data not loaded, fetch fresh grade data
-  if (!currentGradeData || currentGradeData.grade !== state.studentGrade) {
-    try {
-      currentGradeData = await store.fetchGradeData(state.studentGrade);
-    } catch (err) {
-      console.error('[Main] Failed to load grade data:', err);
-    }
+  if (currentGradeData?.grade !== state.studentGrade) {
+    renderCurriculum(state, null);
+    renderer.renderCurriculumStatus(`Đang tải học liệu Khối ${state.studentGrade}…`);
+  } else {
+    renderCurriculum(state, currentGradeData);
   }
+  store.fetchGradeData(state.studentGrade).then(data => {
+    if (request !== curriculumRequest) return;
+    if (currentGradeData !== data) renderCurriculum(state, data);
+    currentGradeData = data;
+    renderer.renderCurriculumStatus();
+  }).catch(error => {
+    if (request !== curriculumRequest) return;
+    console.error('[Main] Could not load curriculum:', error);
+    renderer.renderCurriculumStatus(`Chưa tải được học liệu Khối ${state.studentGrade}.`, true);
+  });
+}
 
-  // Update views based on active screen
-  renderer.renderStartScreen(state.studentGrade);
-
-  if (state.currentScreen === 'screen-subject-detail') {
-    renderer.renderSubjectDetail(state, currentGradeData);
-  } else if (state.currentScreen === 'screen-practice-hub') {
-    renderer.renderPracticeHub(state, currentGradeData);
-  } else if (state.currentScreen === 'screen-analytics') {
-    renderer.renderSkills(state, currentGradeData);
-  } else if (state.currentScreen === 'screen-badges') {
-    renderer.renderBadges();
-  }
-
-  // Handle screen navigation
-  renderer.navigateScreen(state.currentScreen);
+function renderCurriculum(state, data) {
+  if (state.currentScreen === 'screen-subject-detail') renderer.renderSubjectDetail(state, data);
+  if (state.currentScreen === 'screen-practice-hub') renderer.renderPracticeHub(state, data);
+  if (state.currentScreen === 'screen-analytics') renderer.renderSkills(state, data);
 }
 
 /**
  * Open Step 1 Theory Summary for a lesson, or start directly if already reviewing
  * @param {string} lessonId
  */
-async function openLessonStep1(lessonId) {
-  const state = store.getState();
-  if (!currentGradeData || currentGradeData.grade !== state.studentGrade) {
-    currentGradeData = await store.fetchGradeData(state.studentGrade);
-  }
-
+function openLessonStep1(lessonId) {
   pendingLessonId = lessonId;
 
   // Find lesson information
@@ -154,8 +172,16 @@ function launchQuiz(lessonId) {
   sessionCorrectCount = 0;
   sessionStarsEarned = 0;
   const session = quizEngine.startQuiz(lessonId, currentGradeData);
-  renderer.renderQuestionStage(session, currentGradeData);
+  showQuiz(session);
+}
+
+function showQuiz(session) {
+  if (!session.getTotalCount()) {
+    renderer.renderCurriculumStatus('Chưa có câu hỏi cho bài này. Em hãy chọn bài khác nhé.');
+    return;
+  }
   store.setScreen('screen-exercise-room');
+  renderer.renderQuestionStage(session);
 }
 
 /**
@@ -163,17 +189,11 @@ function launchQuiz(lessonId) {
  * @param {string} skillTag
  * @param {string} fallbackLessonId
  */
-async function launchSkillPractice(skillTag, fallbackLessonId) {
-  const state = store.getState();
-  if (!currentGradeData || currentGradeData.grade !== state.studentGrade) {
-    currentGradeData = await store.fetchGradeData(state.studentGrade);
-  }
-
+function launchSkillPractice(skillTag, fallbackLessonId) {
   sessionCorrectCount = 0;
   sessionStarsEarned = 0;
-  const session = quizEngine.startSkillPractice(skillTag || fallbackLessonId, currentGradeData);
-  renderer.renderQuestionStage(session, currentGradeData);
-  store.setScreen('screen-exercise-room');
+  const session = quizEngine.startSkillPractice(skillTag, currentGradeData, fallbackLessonId);
+  showQuiz(session);
 }
 
 /**
@@ -199,13 +219,13 @@ function handleCheckAnswer() {
 
   // Edge cases: alert gently without penalizing attempts
   if (result.error) {
-    alert(result.message);
+    renderer.renderQuestionNotice(result.message);
     return;
   }
 
   if (result.isCorrect) {
     sessionCorrectCount += 1;
-    sessionStarsEarned += result.starsEarned || 5;
+    sessionStarsEarned += result.starsEarned;
   }
 
   renderer.renderFeedback(result, session);
@@ -219,15 +239,17 @@ function handleNextQuestion() {
   if (!session) return;
 
   const res = session.nextQuestion();
+  if (!res) return;
   if (res.isDone) {
     // Lesson complete -> Show Celebration Modal with Confetti & Star Rollup!
     renderer.renderCompletionModal({
-      starsEarned: sessionStarsEarned || 20,
+      starsEarned: sessionStarsEarned,
       totalQuestions: session.getTotalCount(),
       correctCount: sessionCorrectCount
     });
   } else {
-    renderer.renderQuestionStage(session, currentGradeData);
+    renderer.renderQuestionStage(session);
+    document.getElementById('ex-prompt')?.focus();
   }
 }
 
@@ -268,7 +290,7 @@ function setupAccessibilityControls() {
     const menu = document.getElementById('accessibility-menu');
     const btn = document.getElementById('btn-accessibility-toggle');
     if (!menu || menu.hidden) return;
-    if (!menu.contains(e.target) && !btn.contains(e.target)) {
+    if (!menu.contains(e.target) && !btn?.contains(e.target)) {
       menu.hidden = true;
       menu.classList.add('hidden');
       if (btn) btn.setAttribute('aria-expanded', 'false');
@@ -289,7 +311,12 @@ function setupEventDelegation() {
     switch (action) {
       case 'change-grade': {
         const g = Number(target.dataset.grade);
-        if (g) await store.setGrade(g);
+        if (g) store.setGrade(g);
+        break;
+      }
+
+      case 'retry-curriculum': {
+        handleStateChange(store.getState(), 'RETRY');
         break;
       }
 
@@ -311,10 +338,7 @@ function setupEventDelegation() {
 
       case 'open-subject': {
         const sub = target.dataset.subject;
-        if (sub) {
-          store.setActiveSubject(sub);
-          store.setScreen('screen-subject-detail');
-        }
+        if (sub) store.openSubject(sub);
         break;
       }
 
@@ -336,7 +360,7 @@ function setupEventDelegation() {
       // Step 1: Open Theory / Summary
       case 'start-lesson': {
         const lessonId = target.dataset.lessonId;
-        if (lessonId) await openLessonStep1(lessonId);
+        if (lessonId) openLessonStep1(lessonId);
         break;
       }
 
@@ -354,12 +378,13 @@ function setupEventDelegation() {
       case 'open-theory': {
         const session = quizEngine.getActiveSession();
         if (session && session.lessonInfo) {
-          renderer.renderSummaryModal(session.lessonInfo);
+          renderer.renderSummaryModal(session.lessonInfo, true);
         }
         break;
       }
 
-      case 'close-summary': {
+      case 'close-summary':
+      case 'resume-quiz': {
         renderer.closeSummaryModal();
         break;
       }
@@ -368,13 +393,13 @@ function setupEventDelegation() {
       case 'review-skill': {
         const skillTag = target.dataset.skillTag;
         const lessonId = target.dataset.lessonId;
-        await launchSkillPractice(skillTag, lessonId);
+        launchSkillPractice(skillTag, lessonId);
         break;
       }
 
       case 'select-choice': {
         const session = quizEngine.getActiveSession();
-        if (session && !session.isAnswered) {
+        if (session && !session.isAnswered && !session.isRevealed) {
           session.selectChoice(target.dataset.id);
           renderer.highlightSelectedChoice(target);
         }
@@ -402,7 +427,7 @@ function setupEventDelegation() {
         const session = quizEngine.getActiveSession();
         if (session) {
           const q = session.getCurrentQuestion();
-          if (q) renderer.speakPrompt(q.prompt, session.lessonId);
+          if (q) renderer.speakPrompt(q.prompt, session.lessonInfo.subjectKey);
         }
         break;
       }
@@ -434,12 +459,14 @@ function setupEventDelegation() {
       }
 
       case 'close-parent-gate': {
+        activeAdultGateAnswer = null;
         renderer.closeParentalGate();
         break;
       }
 
       case 'close-parent-portal': {
-        renderer.closeParentPortal();
+        reportRequest++;
+        document.getElementById('modal-parent-portal').close();
         break;
       }
 
@@ -496,8 +523,45 @@ function setupEventDelegation() {
     }
   });
 
+  document.getElementById('modal-completion').addEventListener('cancel', () => store.setScreen('screen-home'));
+  document.getElementById('modal-parental-gate').addEventListener('cancel', () => { activeAdultGateAnswer = null; });
+  document.getElementById('modal-parent-portal').addEventListener('cancel', () => { reportRequest++; });
+
+  const printReport = document.getElementById('print-report');
+  window.addEventListener('beforeprint', () => {
+    const report = document.querySelector('#modal-parent-portal[open] #parent-report-printable:not([hidden])');
+    if (!report) return;
+    const copy = report.cloneNode(true);
+    copy.removeAttribute('id');
+    copy.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
+    printReport.replaceChildren(copy);
+  });
+  window.addEventListener('afterprint', () => printReport.replaceChildren());
+
   // Enter key support for input question & adult gate
   document.body.addEventListener('keydown', (e) => {
+    if (e.isComposing) return;
+    const radio = e.target.closest('.profile-card[role="radio"]');
+    if (radio && ['Enter', ' ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+      e.preventDefault();
+      const offset = ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : (e.key.startsWith('Arrow') ? 1 : 0);
+      const grade = 3 + ((Number(radio.dataset.grade) - 3 + offset + 3) % 3);
+      store.setGrade(grade);
+      document.getElementById(`grade-card-${grade}`).focus();
+      return;
+    }
+    const card = e.target.closest('[role="button"][data-action]');
+    if (card && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      card.click();
+      return;
+    }
+
+    const a11yMenu = document.getElementById('accessibility-menu');
+    if (e.key === 'Escape' && !a11yMenu.hidden && !document.querySelector('dialog[open]')) {
+      renderer.toggleA11yMenu();
+      document.getElementById('btn-accessibility-toggle').focus();
+    }
     if (e.key === 'Enter') {
       const activeInput = document.getElementById('ex-input-field');
       if (activeInput && document.activeElement === activeInput) {
@@ -525,20 +589,12 @@ function setupEventDelegation() {
       reader.onload = (evt) => {
         const textarea = document.getElementById('custom-json-textarea');
         if (textarea) textarea.value = evt.target.result;
+        fileInput.value = '';
       };
       reader.readAsText(file);
     });
   }
 
-  // Redraw Bezier Curves on window resize with debounce
-  let resizeTimer = null;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      const session = quizEngine.getActiveSession();
-      if (session) renderer.redrawMatchCurves(session);
-    }, 120);
-  });
 }
 
 /**
@@ -576,7 +632,7 @@ function setupStudentNameInput() {
 /**
  * Initialize application on DOM ready
  */
-async function initApp() {
+function initApp() {
   // Register state subscriber
   store.subscribe(handleStateChange);
 
@@ -591,18 +647,7 @@ async function initApp() {
   // Update Login Streak
   store.updateStreak();
 
-  // Fetch initial grade data
-  const initialState = store.getState();
-  try {
-    currentGradeData = await store.fetchGradeData(initialState.studentGrade);
-  } catch (err) {
-    console.error('[Main] Could not pre-fetch grade data:', err);
-  }
-
-  // Initial render
-  renderer.renderHeader(initialState);
-  renderer.renderStartScreen(initialState.studentGrade);
-  renderer.navigateScreen(initialState.currentScreen);
+  handleStateChange(store.getState(), 'INIT');
 }
 
 if (document.readyState === 'loading') {

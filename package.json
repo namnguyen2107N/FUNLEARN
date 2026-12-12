@@ -1,4 +1,10 @@
 {
+  "scripts": {
+    "build:css": "node build_css.js"
+  },
+  "devDependencies": {
+    "tailwindcss": "4.3.3"
+  },
   "dependencies": {
     "docx": "^9.16.0",
     "pdf-parse": "^2.4.5"

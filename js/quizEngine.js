@@ -10,7 +10,7 @@
  * ========================================================
  */
 
-import { addStars, recordAnswer, markLessonCompleted } from './store.js';
+import { recordAnswer, markLessonCompleted } from './store.js';
 
 /**
  * Normalize text/numeric answer for fair, robust comparison
@@ -47,11 +47,12 @@ class QuizSession {
     this.attempts = 0;
     this.selectedChoice = null;
     this.inputValue = '';
-    this.matchedPairs = {}; // { leftId: rightId }
+    this.matchedPairs = Object.create(null); // { leftId: rightId }
     this.activeMatchLeft = null; // currently selected left item in match
     this.disabledOptions = new Set(); // wrong options dimmed in Tier 1
     this.isAnswered = false;
     this.isRevealed = false;
+    this.isFinished = false;
   }
 
   getCurrentQuestion() {
@@ -70,7 +71,7 @@ class QuizSession {
     this.attempts = 0;
     this.selectedChoice = null;
     this.inputValue = '';
-    this.matchedPairs = {};
+    this.matchedPairs = Object.create(null);
     this.activeMatchLeft = null;
     this.disabledOptions.clear();
     this.isAnswered = false;
@@ -78,7 +79,7 @@ class QuizSession {
   }
 
   selectChoice(choiceId) {
-    if (this.isAnswered || this.isRevealed) return;
+    if (this.isAnswered || this.isRevealed || this.disabledOptions.has(choiceId)) return;
     this.selectedChoice = choiceId;
   }
 
@@ -179,9 +180,10 @@ class QuizSession {
    */
   checkAnswer() {
     const q = this.getCurrentQuestion();
-    if (!q) return null;
+    if (!q || this.isAnswered || this.isRevealed || this.isFinished) return null;
 
     const qType = q.type || 'choice';
+    const correctAnswer = q.correct ?? q.answer;
 
     // Edge Case 1: Validate input existence without penalty
     if (qType === 'choice' || qType === 'mcq' || qType === 'true_false' || qType === 'tf') {
@@ -214,14 +216,14 @@ class QuizSession {
     let isCorrect = false;
 
     if (qType === 'choice' || qType === 'mcq' || qType === 'true_false' || qType === 'tf') {
-      isCorrect = String(this.selectedChoice).trim().toUpperCase() === String(q.correct).trim().toUpperCase();
+      isCorrect = String(this.selectedChoice).trim().toUpperCase() === String(correctAnswer).trim().toUpperCase();
     } else if (qType === 'input' || qType === 'fill') {
       const userNorm = normalizeInputAnswer(this.inputValue);
-      const correctNorm = normalizeInputAnswer(q.correct);
+      const correctNorm = normalizeInputAnswer(correctAnswer);
       isCorrect = userNorm === correctNorm;
 
       // Additional numeric equivalence fallback (e.g. 3.50 === 3.5)
-      if (!isCorrect && !isNaN(Number(userNorm)) && !isNaN(Number(correctNorm))) {
+      if (!isCorrect && correctNorm && Number.isFinite(Number(userNorm)) && Number.isFinite(Number(correctNorm))) {
         isCorrect = Number(userNorm) === Number(correctNorm);
       }
     } else if (qType === 'match') {
@@ -238,19 +240,12 @@ class QuizSession {
     const firstTry = this.attempts === 1;
     const currentSkill = q.skillTag || this.skillTag || '';
 
-    // Determine subject key
-    let subjectKey = 'toan';
-    if (this.lessonId.startsWith('tv-') || this.lessonId.includes('tieng-viet')) {
-      subjectKey = 'tieng-viet';
-    } else if (this.lessonId.startsWith('eng-') || this.lessonId.includes('tieng-anh')) {
-      subjectKey = 'tieng-anh';
-    }
+    const subjectKey = this.lessonInfo.subjectKey || 'toan';
 
     if (isCorrect) {
       this.isAnswered = true;
       const starsEarned = firstTry ? 10 : 5;
-      addStars(starsEarned);
-      recordAnswer({ subjectKey, skillTag: currentSkill, isCorrect: true, firstTry });
+      recordAnswer({ subjectKey, skillTag: currentSkill, isCorrect: true, firstTry, starsEarned });
 
       return {
         isCorrect: true,
@@ -260,19 +255,21 @@ class QuizSession {
         message: firstTry
           ? 'Tuyệt vời! Em đã trả lời rất chính xác ngay lần đầu! 🌟 (+10 ⭐)'
           : 'Rất đáng khen! Em đã kiên trì tìm ra đáp án đúng! 👏 (+5 ⭐)',
-        correctAnswer: q.correct,
+        correctAnswer,
         hint: q.hint
       };
     } else {
-      recordAnswer({ subjectKey, skillTag: currentSkill, isCorrect: false, firstTry: false });
+      recordAnswer({ subjectKey, skillTag: currentSkill, isCorrect: false, firstTry });
 
-      // Mark the wrongly selected option for visual fading in Tier 1
-      if (this.selectedChoice) {
-        this.disabledOptions.add(this.selectedChoice);
+      const wrongChoice = this.selectedChoice;
+      if (firstTry && wrongChoice) {
+        this.disabledOptions.add(wrongChoice);
       }
+      this.selectedChoice = null;
 
       const tier = this.attempts;
       const allowSkip = tier >= 3; // Tier 3 unlocks next question & step-by-step solution
+      if (allowSkip) this.isRevealed = true;
 
       let message = 'Chưa chính xác rồi, em hãy thử tính lại nhé! 💪';
       if (tier === 2) {
@@ -286,12 +283,14 @@ class QuizSession {
         firstTry: false,
         attempts: this.attempts,
         tier,
-        wrongChoice: this.selectedChoice,
+        wrongChoice,
         showHint: tier >= 2,
         allowSkip,
         message,
         hint: q.hint || 'Em hãy đọc kĩ đề bài và tính toán cẩn thận.',
-        correctAnswer: allowSkip ? q.correct : null
+        correctAnswer: allowSkip && qType === 'match'
+          ? q.pairs.map(pair => `${pair.left} ↔ ${pair.right}`).join('\n')
+          : (allowSkip ? correctAnswer : null)
       };
     }
   }
@@ -314,8 +313,12 @@ class QuizSession {
   }
 
   nextQuestion() {
+    if (this.isFinished || (!this.isAnswered && !this.isRevealed)) return null;
     if (this.isLastQuestion()) {
-      markLessonCompleted(this.lessonId);
+      this.isFinished = true;
+      if (this.lessonInfo.id === this.lessonId && !this.lessonId.startsWith('skill-')) {
+        markLessonCompleted(this.lessonId);
+      }
       return { isDone: true, lessonId: this.lessonId };
     }
     this.currentIndex += 1;
@@ -337,34 +340,22 @@ export function startQuiz(lessonId, gradeData) {
   let lessonInfo = { id: lessonId, title: 'Bài Luyện Tập' };
 
   if (gradeData && gradeData.subjects) {
-    for (const sub of Object.values(gradeData.subjects)) {
+    for (const [subjectKey, sub] of Object.entries(gradeData.subjects)) {
       if (sub.lessons) {
         const found = sub.lessons.find(l => l.id === lessonId);
         if (found) {
           lessonInfo = {
             ...found,
             subjectTitle: sub.title,
-            subjectKey: sub.key,
+            subjectKey,
             icon: sub.icon,
             summaryCard: found.summaryCard
           };
-          if (found.questions && found.questions.length > 0) {
-            questions = found.questions;
-          }
+          questions = gradeData.questionBank?.[lessonId] ?? found.questions ?? [];
           break;
         }
       }
     }
-  }
-
-  if (questions.length === 0 && gradeData && gradeData.questionBank && gradeData.questionBank[lessonId]) {
-    questions = gradeData.questionBank[lessonId];
-  }
-
-  // Fallback safe questions
-  if (questions.length === 0 && gradeData && gradeData.questionBank) {
-    const firstKey = Object.keys(gradeData.questionBank)[0];
-    if (firstKey) questions = gradeData.questionBank[firstKey];
   }
 
   activeSession = new QuizSession(lessonId, lessonInfo, questions, lessonInfo.skillTag || '');
@@ -377,34 +368,35 @@ export function startQuiz(lessonId, gradeData) {
  * @param {object} gradeData
  * @returns {QuizSession}
  */
-export function startSkillPractice(skillTag, gradeData) {
-  let filteredQuestions = [];
-  let lessonInfo = {
+export function startSkillPractice(skillTag, gradeData, fallbackLessonId) {
+  const filteredQuestions = [];
+  const lessonInfo = {
     id: `skill-${skillTag}`,
     title: `Luyện tập chuyên đề`,
     skillTag
   };
 
   if (gradeData && gradeData.subjects) {
-    for (const sub of Object.values(gradeData.subjects)) {
-      if (sub.lessons) {
-        for (const les of sub.lessons) {
-          if (les.skillTag === skillTag || (les.questions && les.questions.some(q => q.skillTag === skillTag))) {
-            lessonInfo.subjectTitle = sub.title;
-            lessonInfo.icon = sub.icon;
-            lessonInfo.title = `Chuyên đề: ${les.lessonTitle || les.title}`;
-            lessonInfo.summaryCard = les.summaryCard;
-            const qList = les.questions || gradeData.questionBank[les.id] || [];
-            filteredQuestions.push(...qList);
-          }
+    for (const [subjectKey, sub] of Object.entries(gradeData.subjects)) {
+      for (const lesson of sub.lessons || []) {
+        const questions = gradeData.questionBank?.[lesson.id] ?? lesson.questions ?? [];
+        const matching = questions.filter(question => (question.skillTag || lesson.skillTag) === skillTag);
+        if (!matching.length) continue;
+        if (!filteredQuestions.length) {
+          lessonInfo.subjectKey = subjectKey;
+          lessonInfo.subjectTitle = sub.title;
+          lessonInfo.icon = sub.icon;
+          lessonInfo.title = `Chuyên đề: ${lesson.lessonTitle || lesson.title}`;
+          lessonInfo.summaryCard = lesson.summaryCard;
         }
+        if (subjectKey === lessonInfo.subjectKey) filteredQuestions.push(...matching);
       }
     }
   }
 
   if (filteredQuestions.length === 0) {
     // If not found by tag, fallback to start standard quiz
-    return startQuiz(skillTag, gradeData);
+    return startQuiz(fallbackLessonId || skillTag, gradeData);
   }
 
   activeSession = new QuizSession(`skill-${skillTag}`, lessonInfo, filteredQuestions, skillTag);

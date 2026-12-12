@@ -13,6 +13,7 @@ const CUSTOM_DATA_KEY = 'funlearn_custom_curriculum_v1';
 
 // In-memory cache for lazy-loaded grade JSON data
 const gradeDataCache = new Map();
+const pendingGradeData = new Map();
 
 /**
  * Lazy load and cache grade data from JSON (hỗ trợ GitHub Pages relative paths)
@@ -24,24 +25,47 @@ export async function fetchGradeData(grade) {
   if (gradeDataCache.has(g)) {
     return gradeDataCache.get(g);
   }
-
-  try {
-    // Relative path safe for both root '/' and GitHub Pages subfolder '/Learnchill/'
-    const response = await fetch(`./data/grade${g}.json`);
-    if (!response.ok) {
-      throw new Error(`Failed to load data/grade${g}.json: ${response.statusText}`);
-    }
-    const data = await response.json();
-
-    // Merge any custom imported questions saved in localStorage
-    mergeCustomDataIntoGrade(g, data);
-
-    gradeDataCache.set(g, data);
-    return data;
-  } catch (err) {
-    console.error(`[Store] Error loading grade ${g} data:`, err);
-    throw err;
+  if (!pendingGradeData.has(g)) {
+    pendingGradeData.set(g, loadGradeData(g).finally(() => pendingGradeData.delete(g)));
   }
+  return pendingGradeData.get(g);
+}
+
+async function loadGradeData(grade) {
+  const response = await fetch(new URL(`../data/grade${grade}.json`, import.meta.url));
+  if (!response.ok) {
+    throw new Error(`Failed to load grade ${grade}: HTTP ${response.status}`);
+  }
+  const data = await response.json();
+  if (data.grade !== grade || !data.subjects || !data.questionBank) {
+    throw new Error(`Invalid curriculum for grade ${grade}`);
+  }
+
+  mergeCustomDataIntoGrade(grade, data);
+  gradeDataCache.set(grade, data);
+  return data;
+}
+
+function localDateKey() {
+  const date = new Date();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function createHistory() {
+  return {
+    totalAnswered: 0,
+    totalCorrect: 0,
+    firstTryCorrect: 0,
+    firstAttempts: 0,
+    stars: 0,
+    bySubject: {
+      toan: { correct: 0, total: 0 },
+      'tieng-viet': { correct: 0, total: 0 },
+      'tieng-anh': { correct: 0, total: 0 }
+    }
+  };
 }
 
 /**
@@ -62,7 +86,7 @@ function mergeCustomDataIntoGrade(grade, gradeData) {
         if (gradeData.subjects && gradeData.subjects[subjKey]) {
           const exists = gradeData.subjects[subjKey].lessons.some(l => l.id === cLes.id);
           if (!exists) {
-            gradeData.subjects[subjKey].lessons.push(cLes);
+            gradeData.subjects[subjKey].lessons.unshift(cLes);
           }
         }
         if (cLes.questions) {
@@ -89,21 +113,13 @@ function createInitialState() {
     studentAvatar: '🌱',
     stars: 0,
     streakDays: 1,
-    lastVisitDate: new Date().toISOString().slice(0, 10),
+    lastVisitDate: localDateKey(),
     currentScreen: 'screen-start',
     activeSubject: 'toan',
     completedLessons: [],
     skillsStats: {}, // { [skillTag]: { correct: number, total: number, attempts: number } }
-    history: {
-      totalAnswered: 0,
-      totalCorrect: 0,
-      firstTryCorrect: 0,
-      bySubject: {
-        toan: { correct: 0, total: 0 },
-        'tieng-viet': { correct: 0, total: 0 },
-        'tieng-anh': { correct: 0, total: 0 }
-      }
-    }
+    history: createHistory(),
+    historyByGrade: {}
   };
 }
 
@@ -118,14 +134,18 @@ function loadPersistedState() {
     return {
       ...initial,
       ...parsed,
+      studentGrade: [3, 4, 5].includes(Number(parsed.studentGrade)) ? Number(parsed.studentGrade) : 3,
+      currentScreen: parsed.isLoggedIn ? 'screen-home' : 'screen-start',
       studentName: cleanedName,
+      historyByGrade: parsed.historyByGrade ?? {},
       skillsStats: {
         ...(initial.skillsStats || {}),
         ...(parsed.skillsStats || {})
       },
       history: {
         ...initial.history,
-        ...(parsed.history || {})
+        ...parsed.history,
+        bySubject: { ...initial.history.bySubject, ...parsed.history?.bySubject }
       }
     };
   } catch (e) {
@@ -147,7 +167,8 @@ function saveStateToStorage(state) {
       lastVisitDate: state.lastVisitDate,
       completedLessons: state.completedLessons,
       skillsStats: state.skillsStats,
-      history: state.history
+      history: state.history,
+      historyByGrade: state.historyByGrade
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
   } catch (e) {
@@ -174,8 +195,8 @@ export function subscribe(listener) {
  * @param {string} event
  * @param {any} payload
  */
-function notify(event, payload = {}) {
-  saveStateToStorage(state);
+function notify(event, payload = {}, persist = true) {
+  if (persist) saveStateToStorage(state);
   for (const listener of listeners) {
     try {
       listener(state, event, payload);
@@ -197,7 +218,7 @@ export function getState() {
  * Check and update login streak based on calendar date
  */
 export function updateStreak() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDateKey();
   const lastDate = state.lastVisitDate;
 
   if (lastDate !== today) {
@@ -219,15 +240,15 @@ export function updateStreak() {
  * Select/change student grade (Grade 3, 4, 5)
  * @param {number} gradeNum
  */
-export async function setGrade(gradeNum) {
+export function setGrade(gradeNum) {
   const g = Number(gradeNum);
-  if (![3, 4, 5].includes(g)) return;
+  if (![3, 4, 5].includes(g) || g === state.studentGrade) return;
 
   state.studentGrade = g;
   state.studentAvatar = g === 3 ? '🌱' : (g === 4 ? '🌿' : '🌟');
-
-  // Ensure data is cached
-  await fetchGradeData(g);
+  if (state.currentScreen === 'screen-exercise-room') {
+    state.currentScreen = 'screen-practice-hub';
+  }
 
   notify('GRADE_CHANGED', { grade: g });
 }
@@ -257,50 +278,43 @@ export function logout() {
 
 export function setScreen(screenId) {
   state.currentScreen = screenId;
-  notify('SCREEN_CHANGED', { screenId });
+  notify('SCREEN_CHANGED', { screenId }, false);
 }
 
-export function setActiveSubject(subjectKey) {
+export function openSubject(subjectKey) {
   state.activeSubject = subjectKey;
-  notify('SUBJECT_CHANGED', { subjectKey });
-}
-
-export function addStars(amount) {
-  state.stars = Math.max(0, state.stars + amount);
-  notify('STARS_UPDATED', { stars: state.stars, added: amount });
+  setScreen('screen-subject-detail');
 }
 
 /**
  * Record answer attempt and update skill stats
  * @param {object} param0
  */
-export function recordAnswer({ subjectKey, skillTag, isCorrect, firstTry }) {
-  state.history.totalAnswered += 1;
-
-  if (isCorrect) {
-    state.history.totalCorrect += 1;
-    if (firstTry) {
-      state.history.firstTryCorrect += 1;
+export function recordAnswer({ subjectKey, skillTag, isCorrect, firstTry, starsEarned = 0 }) {
+  const gradeHistory = state.historyByGrade[state.studentGrade] ??= createHistory();
+  for (const history of [state.history, gradeHistory]) {
+    history.totalAnswered += 1;
+    if (firstTry) history.firstAttempts += 1;
+    if (isCorrect) {
+      history.totalCorrect += 1;
+      if (firstTry) history.firstTryCorrect += 1;
+      history.stars += starsEarned;
     }
-    if (subjectKey && state.history.bySubject[subjectKey]) {
-      state.history.bySubject[subjectKey].correct += 1;
+
+    if (Object.hasOwn(history.bySubject, subjectKey)) {
+      history.bySubject[subjectKey].total += 1;
+      if (isCorrect) history.bySubject[subjectKey].correct += 1;
     }
   }
-
-  if (subjectKey && state.history.bySubject[subjectKey]) {
-    state.history.bySubject[subjectKey].total += 1;
-  }
+  state.stars += starsEarned;
 
   // Update skill-specific metrics
   if (skillTag) {
-    if (!state.skillsStats[skillTag]) {
-      state.skillsStats[skillTag] = { correct: 0, total: 0, attempts: 0 };
-    }
-    state.skillsStats[skillTag].total += 1;
-    state.skillsStats[skillTag].attempts += 1;
-    if (isCorrect) {
-      state.skillsStats[skillTag].correct += 1;
-    }
+    const key = `${state.studentGrade}:${skillTag}`;
+    const stats = state.skillsStats[key] ??= { correct: 0, total: 0, attempts: 0 };
+    stats.total += 1;
+    stats.attempts += 1;
+    if (isCorrect) stats.correct += 1;
   }
 
   notify('ANSWER_RECORDED', { isCorrect, firstTry, skillTag });
@@ -390,15 +404,18 @@ export function getSkillsAnalysis(grade, gradeData) {
   const defaultNeedsReview = gradeData.skills.needsReview || [];
 
   const enrichedNeedsReview = defaultNeedsReview.map(item => {
-    const stats = state.skillsStats[item.skillTag];
+    const legacy = Object.hasOwn(state.skillsStats, item.skillTag) ? state.skillsStats[item.skillTag] : null;
+    const recent = state.skillsStats[`${grade}:${item.skillTag}`];
+    const total = (legacy?.total ?? 0) + (recent?.total ?? 0);
+    const correct = (legacy?.correct ?? 0) + (recent?.correct ?? 0);
     let accuracy = null;
-    if (stats && stats.total > 0) {
-      accuracy = Math.round((stats.correct / stats.total) * 100);
+    if (total > 0) {
+      accuracy = Math.round((correct / total) * 100);
     }
     return {
       ...item,
       accuracy,
-      attempts: stats ? stats.attempts : 0
+      attempts: (legacy?.attempts ?? 0) + (recent?.attempts ?? 0)
     };
   });
 
@@ -416,12 +433,12 @@ export function getSkillsAnalysis(grade, gradeData) {
  */
 export function getParentReportData(grade, gradeData) {
   const g = Number(grade) || state.studentGrade;
-  const history = state.history;
+  const history = state.historyByGrade[g] ?? createHistory();
   const total = history.totalAnswered || 0;
   const correct = history.totalCorrect || 0;
   const firstTry = history.firstTryCorrect || 0;
 
-  const firstTryRate = correct > 0 ? Math.round((firstTry / correct) * 100) : 0;
+  const firstTryRate = history.firstAttempts > 0 ? Math.round((firstTry / history.firstAttempts) * 100) : 0;
   const overallRate = total > 0 ? Math.round((correct / total) * 100) : 0;
 
   const analysis = getSkillsAnalysis(g, gradeData);
@@ -430,7 +447,8 @@ export function getParentReportData(grade, gradeData) {
     studentName: state.studentName,
     grade: g,
     reportDate: new Date().toLocaleDateString('vi-VN', { year: 'numeric', month: 'long', day: 'numeric' }),
-    stars: state.stars,
+    stars: history.stars,
+    hasLegacyHistory: state.history.totalAnswered > Object.values(state.historyByGrade).reduce((sum, item) => sum + item.totalAnswered, 0),
     streakDays: state.streakDays,
     totalAnswered: total,
     totalCorrect: correct,
@@ -469,18 +487,25 @@ export function importCustomQuizJSON(grade, jsonInput) {
 
   let count = 0;
   const existingGradeData = gradeDataCache.get(g);
+  const fail = message => ({ success: false, message, importedCount: 0 });
+  const storageFailure = 'Không lưu được đề trên trình duyệt này. Vui lòng kiểm tra dung lượng và quyền lưu trữ.';
 
   // Schema 1: Full curriculum or questions array
   if (Array.isArray(parsed.questions)) {
-    const customId = `custom-les-${Date.now()}`;
+    if (!isValidQuestionSet(parsed.questions)) {
+      return fail('Mỗi câu cần có đề bài và đáp án phù hợp với dạng câu hỏi. Hãy kiểm tra lại tệp JSON.');
+    }
+    const customId = `custom-les-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const title = typeof parsed.title === 'string' && parsed.title.trim() ? parsed.title.trim() : 'Bài tập mở rộng giáo viên giao';
+    const summary = parsed.summaryCard;
     const newLesson = {
       id: customId,
       code: 'Tùy chỉnh',
-      title: parsed.title || 'Bài tập mở rộng giáo viên giao',
-      lessonTitle: parsed.title || 'Bài tập mở rộng giáo viên giao',
-      skillTag: parsed.skillTag || `custom-g${g}`,
+      title,
+      lessonTitle: title,
+      skillTag: typeof parsed.skillTag === 'string' ? parsed.skillTag : `custom-g${g}`,
       status: 'ready',
-      summaryCard: parsed.summaryCard || {
+      summaryCard: Array.isArray(summary?.keyPoints) && summary.keyPoints.every(point => typeof point === 'string') ? summary : {
         title: 'Ghi nhớ bài học',
         keyPoints: ['Đọc kĩ yêu cầu đề bài.', 'Vận dụng kiến thức để giải.'],
         example: 'Ví dụ bài tập giáo viên giao.'
@@ -488,27 +513,55 @@ export function importCustomQuizJSON(grade, jsonInput) {
       questions: parsed.questions
     };
 
+    if (!saveCustomToStorage(g, { lessons: [newLesson] })) return fail(storageFailure);
     if (existingGradeData) {
       existingGradeData.subjects.toan.lessons.unshift(newLesson);
       existingGradeData.questionBank[customId] = parsed.questions;
     }
 
-    // Save to custom storage
-    saveCustomToStorage(g, { lessons: [newLesson] });
     count = parsed.questions.length;
 
-  } else if (parsed.questionBank) {
-    if (existingGradeData) {
-      Object.assign(existingGradeData.questionBank, parsed.questionBank);
+  } else if (parsed.questionBank && typeof parsed.questionBank === 'object' && !Array.isArray(parsed.questionBank)) {
+    if (!existingGradeData) return fail('Hãy tải báo cáo của khối lớp trước khi cập nhật ngân hàng câu hỏi.');
+    const entries = Object.entries(parsed.questionBank);
+    if (!entries.length || entries.some(([id, questions]) => !Object.hasOwn(existingGradeData.questionBank, id) || !isValidQuestionSet(questions))) {
+      return fail('Ngân hàng câu hỏi cần dùng mã bài của khối lớp đang chọn và chứa các câu hỏi hợp lệ.');
     }
-    saveCustomToStorage(g, { questionBank: parsed.questionBank });
-    count = Object.values(parsed.questionBank).reduce((acc, q) => acc + (Array.isArray(q) ? q.length : 0), 0);
+    if (!saveCustomToStorage(g, { questionBank: parsed.questionBank })) return fail(storageFailure);
+    Object.assign(existingGradeData.questionBank, parsed.questionBank);
+    count = entries.reduce((sum, [, questions]) => sum + questions.length, 0);
   } else {
     return { success: false, message: 'Không tìm thấy mảng "questions" hoặc đối tượng "questionBank" trong tệp JSON!', importedCount: 0 };
   }
 
   notify('CUSTOM_JSON_IMPORTED', { grade: g, count });
   return { success: true, message: `Nhập thành công ${count} câu hỏi vào Khối Lớp ${g}!`, importedCount: count };
+}
+
+function isValidQuestionSet(questions) {
+  const isText = value => typeof value === 'string' && value.trim().length > 0;
+  const uniqueIds = items => items.every(item => isText(item?.id)) && new Set(items.map(item => item.id)).size === items.length;
+  return Array.isArray(questions) && questions.length > 0 && questions.every(question => {
+    if (!isText(question?.prompt)) return false;
+    const answer = question.correct ?? question.answer;
+    switch (question.type || 'choice') {
+      case 'match':
+        return Array.isArray(question.pairs) && question.pairs.length > 1 && uniqueIds(question.pairs) &&
+          question.pairs.every(pair => isText(pair.left) && isText(pair.right));
+      case 'input':
+      case 'fill':
+        return isText(answer) || Number.isFinite(answer);
+      case 'choice':
+      case 'mcq':
+      case 'true_false':
+      case 'tf':
+        return Array.isArray(question.options) && question.options.length > 1 && uniqueIds(question.options) &&
+          question.options.every(option => isText(option.text) || Number.isFinite(option.text)) &&
+          question.options.some(option => option.id.toUpperCase() === String(answer).trim().toUpperCase());
+      default:
+        return false;
+    }
+  });
 }
 
 function saveCustomToStorage(grade, data) {
@@ -518,8 +571,10 @@ function saveCustomToStorage(grade, data) {
     if (data.lessons) existing.lessons.push(...data.lessons);
     if (data.questionBank) Object.assign(existing.questionBank, data.questionBank);
     localStorage.setItem(key, JSON.stringify(existing));
+    return true;
   } catch (e) {
     console.warn('[Store] Could not save custom JSON to localStorage:', e);
+    return false;
   }
 }
 
@@ -527,7 +582,7 @@ function saveCustomToStorage(grade, data) {
  * Reset all student progress to default initial state
  */
 export function resetAllProgress() {
-  localStorage.removeItem(STORAGE_KEY);
-  state = createInitialState();
+  const { studentGrade, studentAvatar, studentName, isLoggedIn, currentScreen, activeSubject } = state;
+  state = { ...createInitialState(), studentGrade, studentAvatar, studentName, isLoggedIn, currentScreen, activeSubject };
   notify('PROGRESS_RESET');
 }

@@ -142,3 +142,55 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #94A3B8;
 }
+
+#global-app-header,
+body > section {
+  overflow-wrap: anywhere;
+}
+
+.prototype-grade-picker button {
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.match-left-item,
+.match-right-item {
+  height: auto;
+  min-height: 48px;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  padding-block: 0.5rem;
+  text-align: left;
+}
+
+@media (max-width: 40rem) {
+  body > section:not(#screen-start),
+  #screen-start > main {
+    padding-inline: 0.75rem;
+  }
+
+  .prototype-subjects {
+    gap: 0.5rem;
+  }
+
+  .prototype-subjects > div {
+    padding: 0.6rem 0.25rem;
+  }
+
+  .prototype-exercise-actions > button {
+    width: 100%;
+    padding-inline: 0.75rem;
+  }
+
+  #header-student-name-input {
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -64,7 +64,7 @@ FUNLEARN/
 ### Các tính năng cốt lõi:
 1. **Bảng tổng hợp tiến độ cá nhân hóa:**
    - Theo dõi từng khối lớp (Khối 3, Khối 4, Khối 5).
-   - Thống kê tổng số câu đã làm, tỷ lệ trả lời đúng ngay lần đầu, số sao và chuỗi ngày học.
+   - Thống kê lượt trả lời, tỷ lệ trả lời đúng ngay lần đầu và số sao theo khối lớp. Chuỗi ngày học tính chung cho hồ sơ trên thiết bị.
    - Bảng phân tích chi tiết từng môn: Toán Học, Tiếng Việt, Tiếng Anh.
    - Chẩn đoán năng lực: Danh sách các kỹ năng đã nắm vững và các kỹ năng cần ôn luyện thêm.
 2. **In / Xuất Báo Cáo PDF Khổ A4:**
@@ -107,34 +107,16 @@ FUNLEARN/
 
 ---
 
-## 🛠️ 4. Hướng dẫn Biên dịch Tailwind CSS tĩnh (Bỏ phụ thuộc CDN)
+## 🛠️ 4. Chạy ứng dụng và cập nhật CSS
 
-Hiện tại, trang web sử dụng link Tailwind CDN cho mục đích phát triển nhanh. Khi triển khai trong môi trường mạng nội bộ trường học (Intranet / Offline) hoặc tối ưu tốc độ tối đa cho môi trường sản xuất, bạn có thể biên dịch Tailwind CSS tĩnh theo các bước đơn giản sau:
+Mở `index.html` qua máy chủ tĩnh để trình duyệt tải các mô-đun JavaScript và học liệu JSON. Bản triển khai dùng `assets/css/tailwind.css` có sẵn trong kho mã nguồn. Khi thay đổi lớp Tailwind trong HTML hoặc JavaScript, tạo lại CSS và lưu tệp đã cập nhật cùng mã nguồn.
 
-### Cách 1: Sử dụng Tailwind CSS v4 Standalone CLI (Khuyên dùng)
 ```bash
-# 1. Quét toàn bộ class trong HTML và JS rồi biên dịch ra file tĩnh tối ưu:
-npx @tailwindcss/cli -i assets/css/clay-motion.css -o assets/css/tailwind.min.css --minify
+npm ci
+npm run build:css
 ```
 
-### Cách 2: Sử dụng Tailwind CSS v3 CLI
-```bash
-# Cài đặt tailwindcss cục bộ (nếu cần):
-npm install -D tailwindcss
-
-# Tạo file cấu hình và quét:
-npx tailwindcss -i assets/css/clay-motion.css -o assets/css/tailwind.min.css --minify
-```
-
-### Cách 3: Chuyển đổi mã nguồn `index.html` sang dùng CSS tĩnh
-Mở `index.html`, thay thế dòng thẻ script:
-```html
-<!-- CŨ (CDN): -->
-<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
-
-<!-- MỚI (Tĩnh, siêu nhẹ, chạy hoàn toàn offline): -->
-<link rel="stylesheet" href="assets/css/tailwind.min.css">
-```
+Tiến độ học và đề tự nhập được lưu trong trình duyệt của từng thiết bị.
 
 ---
 
