@@ -15,7 +15,7 @@ import { saveSession, getLessonProgress } from './store.js';
 const numberPattern = /^[+-]?(?:\d+|\d{1,3}(?:\s\d{3})+)(?:[.,]\d+)?$/;
 const fractionPattern = /^[+-]?\d+\s*\/\s*0*[1-9]\d*$/;
 
-export function inputFormat(question) {
+export function inputFormat(question, english = false) {
   const answer = String(question.correct ?? question.answer).trim();
   if (fractionPattern.test(answer)) return {
     pattern: fractionPattern, mode: 'text',
@@ -27,7 +27,7 @@ export function inputFormat(question) {
   };
   return {
     pattern: /^[\p{L}\p{M}]+(?:[\s'’–—-]+[\p{L}\p{M}]+)*$/u, mode: 'text',
-    guide: 'Em hãy nhập từ hoặc cụm từ theo yêu cầu.'
+    guide: english ? 'Type a word or phrase.' : 'Em hãy nhập từ hoặc cụm từ theo yêu cầu.'
   };
 }
 
@@ -41,6 +41,7 @@ class QuizSession {
   constructor(lessonInfo, gradeData, saved) {
     this.lessonId = lessonInfo.id;
     this.lessonInfo = lessonInfo;
+    this.english = lessonInfo.subjectKey === 'tieng-anh';
     this.grade = gradeData.grade;
     this.version = gradeData.version;
     this.questions = gradeData.questionBank[this.lessonId];
@@ -69,7 +70,7 @@ class QuizSession {
   save(answer) {
     saveSession({
       grade: this.grade, version: this.version, subjectKey: this.lessonInfo.subjectKey,
-      lessonId: this.lessonId, currentIndex: this.currentIndex, attempts: this.attempts,
+      lessonId: this.lessonId, updatedAt: Date.now(), currentIndex: this.currentIndex, attempts: this.attempts,
       rewards: [...this.rewards], isFinished: this.isFinished,
       selectedChoice: this.selectedChoice, inputValue: this.inputValue,
       disabledOptions: [...this.disabledOptions], matchedPairs: { ...this.matchedPairs },
@@ -210,7 +211,7 @@ class QuizSession {
       if (!this.selectedChoice) {
         return {
           error: 'NOT_SELECTED',
-          message: 'Em hãy chọn một đáp án trước khi bấm Kiểm tra nhé!'
+          message: this.english ? 'Choose an answer first.' : 'Em hãy chọn một đáp án trước khi bấm Kiểm tra nhé!'
         };
       }
     } else if (qType === 'input' || qType === 'fill') {
@@ -218,10 +219,10 @@ class QuizSession {
       if (!trimmed) {
         return {
           error: 'NOT_ENTERED',
-          message: 'Em hãy điền câu trả lời vào ô trống trước nhé!'
+          message: this.english ? 'Type your answer first.' : 'Em hãy điền câu trả lời vào ô trống trước nhé!'
         };
       }
-      const format = inputFormat(q);
+      const format = inputFormat(q, this.english);
       if (!format.pattern.test(trimmed)) return { error: 'INVALID_FORMAT', message: format.guide };
     } else if (qType === 'match') {
       const pairCount = Array.isArray(q.pairs) ? q.pairs.length : 0;
@@ -229,7 +230,7 @@ class QuizSession {
       if (matchedCount < pairCount) {
         return {
           error: 'INCOMPLETE_MATCH',
-          message: `Em hãy ghép nối đủ tất cả ${pairCount} cặp tương ứng trước khi kiểm tra nhé!`
+          message: this.english ? `Match all ${pairCount} pairs first.` : `Em hãy ghép nối đủ tất cả ${pairCount} cặp tương ứng trước khi kiểm tra nhé!`
         };
       }
     }
@@ -283,14 +284,15 @@ class QuizSession {
     if (!tier) return null;
     if (this.isAnswered) {
       const starsEarned = this.rewards[this.currentIndex];
+      if (this.english) return { isCorrect: true, starsEarned, message: `Well done! +${starsEarned} ⭐ for this question.` };
       const praise = tier === 1 ? 'Đúng ngay lần đầu!' : 'Em đã kiên trì tìm ra đáp án đúng!';
       return { isCorrect: true, starsEarned, message: `${praise} Câu này +${starsEarned} ⭐` };
     }
-    if (tier === 1) return { tier, message: 'Chưa chính xác. Em thử lại nhé!' };
-    if (tier === 2) return { tier, message: 'Em thử làm lại theo gợi ý nhé!', hint: q.hint };
+    if (tier === 1) return { tier, message: this.english ? 'Not quite. Try again!' : 'Chưa chính xác. Em thử lại nhé!' };
+    if (tier === 2) return { tier, message: this.english ? 'Use the hint and try again.' : 'Em thử làm lại theo gợi ý nhé!', hint: q.hint };
     const option = q.options?.find(item => item.id === q.correct);
     return {
-      tier, message: 'Em xem cách giải rồi chuyển sang bước tiếp theo nhé!',
+      tier, message: this.english ? 'Read the explanation before you move on.' : 'Em xem cách giải rồi chuyển sang bước tiếp theo nhé!',
       correctAnswer: q.type === 'match'
         ? q.pairs.map(pair => `${pair.left} ↔ ${pair.right}`).join('\n')
         : (option ? `${option.id}. ${option.text}` : q.correct),
@@ -320,7 +322,7 @@ export function startQuiz(lessonId, gradeData, restart = false) {
   for (const [subjectKey, sub] of Object.entries(gradeData.subjects)) {
     const lesson = sub.lessons.find(item => item.id === lessonId);
     if (!lesson) continue;
-    const info = { ...lesson, subjectKey, subjectTitle: sub.title, icon: sub.icon };
+    const info = { ...lesson, grade: gradeData.grade, subjectKey, subjectTitle: sub.title, icon: sub.icon };
     const saved = restart ? null : getLessonProgress(gradeData, lessonId);
     activeSession = new QuizSession(info, gradeData, saved);
     return activeSession;

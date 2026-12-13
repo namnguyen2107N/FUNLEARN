@@ -16,6 +16,7 @@
       "lessons": [
         {
           "id": "toan-g4-w1",
+          "topicId": "expressions",
           "code": "Tuần 01",
           "title": "Biểu thức có chứa chữ & Tìm x nâng cao trong phạm vi 100 000",
           "status": "ready",
@@ -33,6 +34,7 @@
         },
         {
           "id": "toan-g4-w2",
+          "topicId": "place-value",
           "code": "Tuần 02",
           "title": "Số có nhiều chữ số, hàng và lớp & So sánh số tự nhiên",
           "status": "ready",
@@ -50,6 +52,7 @@
         },
         {
           "id": "toan-g4-w3",
+          "topicId": "measurements",
           "code": "Tuần 03",
           "title": "Đơn vị đo khối lượng (yến, tạ, tấn) & Thời gian (thế kỷ)",
           "status": "ready",
@@ -67,9 +70,10 @@
         },
         {
           "id": "toan-g4-w4",
+          "topicId": "sum-difference",
           "code": "Tuần 04",
           "title": "Bài toán Tìm hai số khi biết Tổng và Hiệu của hai số",
-          "status": "locked",
+          "status": "ready",
           "lessonTitle": "Bài toán Tìm hai số khi biết Tổng và Hiệu của hai số",
           "skillTag": "toan-g4-tong-va-hieu",
           "summaryCard": {
@@ -84,9 +88,10 @@
         },
         {
           "id": "toan-g4-w5",
+          "topicId": "fractions",
           "code": "Tuần 05",
           "title": "Khái niệm Phân số, phân số bằng nhau & Rút gọn phân số",
-          "status": "locked",
+          "status": "ready",
           "lessonTitle": "Khái niệm Phân số, phân số bằng nhau & Rút gọn phân số",
           "skillTag": "toan-g4-rut-gon-phan-so",
           "summaryCard": {
@@ -113,6 +118,7 @@
       "lessons": [
         {
           "id": "tv-g4-b1",
+          "topicId": "spelling",
           "code": "Chuyên đề 01",
           "title": "Chính tả: Phân biệt âm đầu l/n, ch/tr, s/x & vần khó ươn/ương",
           "status": "ready",
@@ -130,6 +136,7 @@
         },
         {
           "id": "tv-g4-b2",
+          "topicId": "word-formation",
           "code": "Chuyên đề 02",
           "title": "Cấu tạo từ: Từ đơn, Từ ghép (đẳng lập, chính phụ) & Từ láy",
           "status": "ready",
@@ -147,6 +154,7 @@
         },
         {
           "id": "tv-g4-b3",
+          "topicId": "capitalization",
           "code": "Chuyên đề 03",
           "title": "Từ loại: Danh từ chung, Danh từ riêng & Quy tắc viết hoa",
           "status": "ready",
@@ -164,9 +172,10 @@
         },
         {
           "id": "tv-g4-b4",
+          "topicId": "adverbials",
           "code": "Chuyên đề 04",
           "title": "Câu kể & Các loại Trạng ngữ chỉ nơi chốn, thời gian, nguyên nhân",
-          "status": "locked",
+          "status": "ready",
           "lessonTitle": "Câu kể & Các loại Trạng ngữ chỉ nơi chốn, thời gian, nguyên nhân",
           "skillTag": "tv-g4-trang-ngu",
           "summaryCard": {
@@ -181,9 +190,10 @@
         },
         {
           "id": "tv-g4-b5",
+          "topicId": "virtues",
           "code": "Chuyên đề 05",
           "title": "Mở rộng vốn từ Nhân hậu - Đoàn kết, Ý chí - Nghị lực",
-          "status": "locked",
+          "status": "ready",
           "lessonTitle": "Mở rộng vốn từ Nhân hậu - Đoàn kết, Ý chí - Nghị lực",
           "skillTag": "tv-g4-von-tu-chu-diem",
           "summaryCard": {
@@ -210,85 +220,90 @@
       "lessons": [
         {
           "id": "eng-g4-u1",
-          "code": "Chuyên đề 01",
-          "title": "Articles \"a / an\" - Quy tắc phát âm nguyên âm & Ngoại lệ",
+          "topicId": "articles",
+          "code": "Unit 01",
+          "title": "Choosing A or An",
           "status": "ready",
-          "lessonTitle": "Articles \"a / an\" - Quy tắc phát âm nguyên âm & Ngoại lệ",
+          "lessonTitle": "Choosing A or An",
           "skillTag": "eng-g4-articles-rules",
           "summaryCard": {
-            "title": "Articles 'a / an': Quy tắc phát âm và ngoại lệ",
+            "title": "Choosing A or An",
             "keyPoints": [
-              "Chọn mạo từ theo âm đầu của từ đứng ngay sau nó.",
-              "Dùng a trước âm phụ âm, kể cả âm /j/ trong useful.",
-              "Dùng an trước âm nguyên âm, kể cả khi chữ h đầu từ không được phát âm như trong honest."
+              "Listen to the first sound after the article.",
+              "Use a before a consonant sound, even when the first letter is a vowel.",
+              "Use an before a vowel sound, even when the first letter is silent."
             ],
             "example": "Example: an artist, a rabbit, an honest student, a useful tool."
           }
         },
         {
           "id": "eng-g4-u2",
-          "code": "Chuyên đề 02",
-          "title": "Regular & Irregular Plural Nouns (Danh từ số nhiều bất quy tắc)",
+          "topicId": "plurals",
+          "code": "Unit 02",
+          "title": "Regular and Irregular Plurals",
           "status": "ready",
-          "lessonTitle": "Regular & Irregular Plural Nouns (Danh từ số nhiều bất quy tắc)",
+          "lessonTitle": "Regular and Irregular Plurals",
           "skillTag": "eng-g4-irregular-plurals",
           "summaryCard": {
-            "title": "Irregular Plural Nouns (Danh từ số nhiều bất quy tắc)",
+            "title": "Regular and Irregular Plurals",
             "keyPoints": [
-              "Một số danh từ đổi nguyên âm ở dạng số nhiều, ví dụ tooth → teeth.",
-              "Một số từ có dạng số nhiều riêng, ví dụ ox → oxen.",
-              "Một số danh từ giữ nguyên hình thức, ví dụ deer → deer."
+              "Most nouns add -s or -es in the plural.",
+              "Some nouns change a vowel or use a special plural form.",
+              "Some nouns stay the same after a number."
             ],
             "example": "Example: one woman → two women, one fish → two fish."
           }
         },
         {
           "id": "eng-g4-u3",
-          "code": "Chuyên đề 03",
-          "title": "Present Simple vs Present Continuous (Hiện tại đơn & Tiếp diễn)",
+          "topicId": "present-simple",
+          "code": "Unit 03",
+          "title": "Present Simple and Present Continuous",
           "status": "ready",
-          "lessonTitle": "Present Simple vs Present Continuous (Hiện tại đơn & Tiếp diễn)",
+          "lessonTitle": "Present Simple and Present Continuous",
           "skillTag": "eng-g4-present-continuous",
           "summaryCard": {
-            "title": "Present Simple vs Present Continuous",
+            "title": "Present Simple and Present Continuous",
             "keyPoints": [
-              "Present Simple: Thói quen, sự thật hiển nhiên (always, usually, every day). V/V-s/es.",
-              "Present Continuous: Hành động đang xảy ra tại thời điểm nói (now, at the moment, look!). S + am/is/are + V-ing.",
-              "Quy tắc thêm -ing: bỏ 'e' (make -> making), gấp đôi phụ âm (run -> running)."
+              "Use the present simple for habits and facts.",
+              "Use the present continuous for actions happening now.",
+              "To form the present continuous, use am, is or are and a verb ending in -ing."
             ],
             "example": "Example: 'I walk to school every day, but now I am riding a bike.'"
           }
         },
         {
           "id": "eng-g4-u4",
-          "code": "Chuyên đề 04",
-          "title": "Past Simple Tense with \"was / were\" and regular verbs",
-          "status": "locked",
-          "lessonTitle": "Past Simple Tense with \"was / were\" and regular verbs",
+          "topicId": "past-simple",
+          "code": "Unit 04",
+          "title": "Past Simple with Was, Were and Regular Verbs",
+          "status": "ready",
+          "lessonTitle": "Past Simple with Was, Were and Regular Verbs",
           "skillTag": "eng-g4-past-simple",
           "summaryCard": {
-            "title": "Past Simple with 'was/were' and Regular Verbs",
+            "title": "Past Simple with Was, Were and Regular Verbs",
             "keyPoints": [
-              "Động từ to be ở quá khứ: I, he, she, it + was | You, we, they + were.",
-              "Động từ có quy tắc: Thêm '-ed' (play -> played, watch -> watched).",
-              "Dấu hiệu nhận biết: yesterday, last night, last week, ago, in 2020."
+              "Use was with I, he, she or it. Use were with you, we or they.",
+              "Most regular verbs add -ed in the past.",
+              "Look for time words like yesterday or last week."
             ],
             "example": "Example: We were happy yesterday. We played outside after school."
           }
         },
         {
           "id": "eng-g4-u5",
-          "code": "Chuyên đề 05",
-          "title": "Comparative Adjectives & Wh-Questions (So sánh hơn & Câu hỏi Wh-)",
-          "status": "locked",
-          "lessonTitle": "Comparative Adjectives & Wh-Questions (So sánh hơn & Câu hỏi Wh-)",
+          "topicId": "comparison",
+          "code": "Unit 05",
+          "title": "Comparative Adjectives",
+          "status": "ready",
+          "lessonTitle": "Comparative Adjectives",
           "skillTag": "eng-g4-comparatives",
           "summaryCard": {
-            "title": "Comparative Adjectives & Wh-Questions",
+            "title": "Comparative Adjectives",
             "keyPoints": [
-              "Tính từ ngắn: adj + '-er' + than (taller than, faster than, bigger than).",
-              "Gấp đôi phụ âm khi tính từ kết thúc bằng 1 nguyên âm + 1 phụ âm: big -> bigger, hot -> hotter.",
-              "Tính từ tận cùng 'y': đổi thành '-ier' (happy -> happier, heavy -> heavier)."
+              "Use a comparative adjective to compare two things.",
+              "Many short adjectives add -er. Some double their last consonant.",
+              "For a consonant followed by y, change y to i before adding -er."
             ],
             "example": "Example: 'A giraffe is taller than an elephant.' | 'Today is hotter than yesterday.'"
           }
@@ -1281,9 +1296,9 @@
     "eng-g4-u1": [
       {
         "id": 1,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 4 (Global Success)",
+        "bookTitle": "Grade 4 English • Global Success",
         "type": "choice",
-        "tag": "Tiếng Anh 4 • Trắc nghiệm",
+        "tag": "English 4 • Multiple choice",
         "prompt": "Choose the correct answer: \"Do you live in [.....]?\"",
         "illustration": "🏡 🏢 🇬🇧",
         "options": [
@@ -1305,84 +1320,84 @@
           }
         ],
         "correct": "A",
-        "hint": "Đọc âm đầu của danh từ hoặc tính từ ngay sau mạo từ.",
+        "hint": "Listen to the sound right after the article in each choice.",
         "skillTag": "eng-g4-articles-rules",
-        "solution": "\"house\" bắt đầu bằng phụ âm /h/ nên dùng \"a house\". \"apartment\" bắt đầu bằng nguyên âm /ə/ nên phải dùng \"an apartment\"."
+        "solution": "House starts with the consonant sound h, so we say “a house”. Apartment starts with a vowel sound and takes an."
       },
       {
         "id": 2,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 4 (Global Success)",
+        "bookTitle": "Grade 4 English • Global Success",
         "type": "input",
-        "tag": "Tiếng Anh 4 • Điền từ",
+        "tag": "English 4 • Fill in the blank",
         "prompt": "Fill in the blank with \"a\" or \"an\": \"I waited for [.....] hour at the bus stop.\"",
         "illustration": "⏱️ 🚌 ✏️",
         "correct": "an",
-        "hint": "Kiểm tra xem chữ cái đầu có được phát âm hay không.",
+        "hint": "Do you hear the first letter when you say the next word?",
         "skillTag": "eng-g4-articles-rules",
-        "solution": "Chữ cái \"h\" trong từ \"hour\" là âm câm (phát âm là /aʊər/), bắt đầu bằng nguyên âm nên ta dùng \"an hour\"!"
+        "solution": "The h in hour is silent. The first sound is a vowel, so we say “an hour”."
       },
       {
         "id": 3,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 4 (Global Success)",
+        "bookTitle": "Grade 4 English • Global Success",
         "type": "match",
-        "tag": "Tiếng Anh 4 • Ghép nối",
-        "prompt": "Match noun with correct article usage:",
+        "tag": "English 4 • Matching",
+        "prompt": "Match each word to the correct article.",
         "illustration": "🧩 🔗 🎯",
         "pairs": [
           {
             "id": "p1",
             "left": "university",
-            "right": "a university (âm đầu /ju:/)"
+            "right": "a"
           },
           {
             "id": "p2",
             "left": "umbrella",
-            "right": "an umbrella (âm đầu /ʌ/)"
+            "right": "an"
           },
           {
             "id": "p3",
             "left": "hour",
-            "right": "an hour (âm h câm, bắt đầu bằng /aʊ/)"
+            "right": "an"
           },
           {
             "id": "p4",
             "left": "uniform",
-            "right": "a uniform (âm đầu /ju:/)"
+            "right": "a"
           }
         ],
-        "hint": "Phân nhóm theo âm đầu khi đọc, kể cả các chữ cái giống nhau.",
+        "hint": "Say each word aloud. The same first letter can make different sounds.",
         "skillTag": "eng-g4-articles-rules",
-        "solution": "Ngoại lệ quan trọng: a university, a uniform (âm /juː/), nhưng an umbrella (âm /ʌ/); an astronaut (âm /æ/)."
+        "solution": "University and uniform begin with a y sound. Umbrella and hour begin with vowel sounds."
       },
       {
         "id": 4,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 4 (Global Success)",
+        "bookTitle": "Grade 4 English • Global Success",
         "type": "true_false",
-        "tag": "Tiếng Anh 4 • Đúng / Sai",
+        "tag": "English 4 • True or false",
         "prompt": "We say “an egg” because “egg” begins with a vowel sound.",
         "illustration": "💡",
         "options": [
           {
             "id": "T",
-            "text": "TRUE (Đúng)"
+            "text": "True"
           },
           {
             "id": "F",
-            "text": "FALSE (Sai)"
+            "text": "False"
           }
         ],
         "correct": "T",
-        "hint": "Đọc to từ sau mạo từ và chú ý âm mở đầu.",
+        "hint": "Listen to the first sound of the noun.",
         "skillTag": "eng-g4-articles-rules",
-        "solution": "Âm đầu của egg là nguyên âm /e/, vì thế ta dùng an egg."
+        "solution": "Egg starts with a vowel sound. We say “an egg”."
       }
     ],
     "eng-g4-u2": [
       {
         "id": 1,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 4 – Global Success",
+        "bookTitle": "Grade 4 English • Global Success",
         "type": "choice",
-        "tag": "Tiếng Anh 4 • Irregular Plural Nouns",
+        "tag": "English 4 • Multiple choice",
         "prompt": "What is the irregular plural form of the noun \"mouse\"?",
         "illustration": "🐭 🧀 💡",
         "options": [
@@ -1404,27 +1419,27 @@
           }
         ],
         "correct": "A",
-        "hint": "Nhớ dạng số nhiều biến đổi nguyên âm thay vì chỉ thêm đuôi.",
+        "hint": "This noun changes its middle sound in the plural.",
         "skillTag": "eng-g4-irregular-plurals",
-        "solution": "Irregular plural: 1 mouse -> 2 mice."
+        "solution": "The plural changes the vowel sound. We say “one mouse, two mice”."
       },
       {
         "id": 2,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 4 – Global Success",
+        "bookTitle": "Grade 4 English • Global Success",
         "type": "input",
-        "tag": "Tiếng Anh 4 • Số nhiều bất quy tắc",
+        "tag": "English 4 • Fill in the blank",
         "prompt": "Write the plural form of \"man\":",
         "illustration": "👨 👨‍🦱 ✍️",
         "correct": "men",
-        "hint": "Thử nhớ cách biến đổi nguyên âm của danh từ chỉ người.",
+        "hint": "Think about how the vowel changes in the plural of woman.",
         "skillTag": "eng-g4-irregular-plurals",
-        "solution": "Vowel change: man -> men (similar to woman -> women)."
+        "solution": "Change the middle vowel from a to e. One man becomes two men."
       },
       {
         "id": 3,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 4 – Global Success",
+        "bookTitle": "Grade 4 English • Global Success",
         "type": "match",
-        "tag": "Tiếng Anh 4 • Ghép danh từ số nhiều",
+        "tag": "English 4 • Matching",
         "prompt": "Match singular nouns with their irregular plural forms:",
         "illustration": "🧩 👥 🦆",
         "pairs": [
@@ -1449,39 +1464,39 @@
             "right": "knives"
           }
         ],
-        "hint": "Tìm những từ giữ nguyên hình thức trước rồi ghép các ngoại lệ.",
+        "hint": "Look for one noun that stays the same and one that changes its ending.",
         "skillTag": "eng-g4-irregular-plurals",
-        "solution": "person -> people; goose -> geese; sheep remains sheep; knife -> knives."
+        "solution": "Person changes to people, goose to geese and knife to knives. Sheep stays the same."
       },
       {
         "id": 4,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 4 – Global Success",
+        "bookTitle": "Grade 4 English • Global Success",
         "type": "true_false",
-        "tag": "Tiếng Anh 4 • True / False",
-        "prompt": "For nouns ending in -ch, -sh, -s, -x, -z, we add \"-es\" to make them plural.",
+        "tag": "English 4 • True or false",
+        "prompt": "We add “-es” to form the plurals of watch, brush and box.",
         "illustration": "📦 🚌 💡",
         "options": [
           {
             "id": "T",
-            "text": "TRUE (Đúng)"
+            "text": "True"
           },
           {
             "id": "F",
-            "text": "FALSE (Sai)"
+            "text": "False"
           }
         ],
         "correct": "T",
-        "hint": "Đọc âm cuối và xét xem có cần thêm một âm tiết ở số nhiều không.",
+        "hint": "Say the plural of watch and listen for an extra syllable.",
         "skillTag": "eng-g4-irregular-plurals",
-        "solution": "Watch -> watches; brush -> brushes; bus -> buses; box -> boxes."
+        "solution": "Many nouns with these endings need an extra syllable, as in watches, brushes and boxes."
       }
     ],
     "eng-g4-u3": [
       {
         "id": 1,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 4 – Global Success",
+        "bookTitle": "Grade 4 English • Global Success",
         "type": "choice",
-        "tag": "Tiếng Anh 4 • Present Continuous",
+        "tag": "English 4 • Multiple choice",
         "prompt": "Look! The little baby ______ peacefully in the crib.",
         "illustration": "👶 🛏️ 🤫",
         "options": [
@@ -1503,28 +1518,28 @@
           }
         ],
         "correct": "A",
-        "hint": "Từ cảm thán đầu câu hướng em đến hành động ở thời điểm nào?",
+        "hint": "The first word asks you to look at something happening now.",
         "skillTag": "eng-g4-present-continuous",
-        "solution": "\"Look!\" indicates an action happening right now -> Present Continuous: is + sleeping."
+        "solution": "“Look!” points to an action happening now. The baby is one person, so use is sleeping."
       },
       {
         "id": 2,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 4 – Global Success",
+        "bookTitle": "Grade 4 English • Global Success",
         "type": "input",
-        "tag": "Tiếng Anh 4 • Hiện tại đơn",
+        "tag": "English 4 • Fill in the blank",
         "prompt": "Fill in the verb in brackets: \"My brother usually ______ (ride) his bicycle to school.\"",
         "illustration": "🚴 🎒 ✍️",
         "correct": "rides",
-        "hint": "Chú ý trạng từ chỉ thói quen và ngôi của chủ ngữ.",
+        "hint": "Find the word that tells you how often. Then check the subject.",
         "skillTag": "eng-g4-present-continuous",
-        "solution": "Third-person singular (My brother) with habitual adverb \"usually\" adds -s: rides."
+        "solution": "Usually shows a habit. My brother means he, so add -s to ride to get rides."
       },
       {
         "id": 3,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 4 – Global Success",
+        "bookTitle": "Grade 4 English • Global Success",
         "type": "match",
-        "tag": "Tiếng Anh 4 • Dấu hiệu thì",
-        "prompt": "Match tense with its typical signal words:",
+        "tag": "English 4 • Matching",
+        "prompt": "Match each tense or action to the best description.",
         "illustration": "🧩 ⏰ 📅",
         "pairs": [
           {
@@ -1548,39 +1563,39 @@
             "right": "Present Continuous"
           }
         ],
-        "hint": "Chia dấu hiệu thành nhóm thói quen và nhóm đang diễn ra.",
+        "hint": "Which phrases describe a habit? Which ones point to this moment?",
         "skillTag": "eng-g4-present-continuous",
-        "solution": "Dấu hiệu nhận biết thì Hiện tại đơn và Hiện tại tiếp diễn."
+        "solution": "Use the present simple for habits and the present continuous for things happening now."
       },
       {
         "id": 4,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 4 – Global Success",
+        "bookTitle": "Grade 4 English • Global Success",
         "type": "true_false",
-        "tag": "Tiếng Anh 4 • True / False",
+        "tag": "English 4 • True or false",
         "prompt": "We use the Present Simple tense to express universal truths and facts.",
         "illustration": "☀️ 🌍 💡",
         "options": [
           {
             "id": "T",
-            "text": "TRUE (Đúng)"
+            "text": "True"
           },
           {
             "id": "F",
-            "text": "FALSE (Sai)"
+            "text": "False"
           }
         ],
         "correct": "T",
-        "hint": "Thử đặt câu nói về một quy luật tự nhiên rồi xác định thì.",
+        "hint": "Think of a sentence about a fact of nature. Which tense does it use?",
         "skillTag": "eng-g4-present-continuous",
-        "solution": "True! E.g., \"The sun rises in the east\" uses Present Simple."
+        "solution": "We use the present simple for facts, as in “The Earth goes around the Sun”."
       }
     ],
     "eng-g4-u4": [
       {
         "id": 1,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 4 – Global Success",
+        "bookTitle": "Grade 4 English • Global Success",
         "type": "choice",
-        "tag": "Tiếng Anh 4 • Past Simple with was/were",
+        "tag": "English 4 • Multiple choice",
         "prompt": "Yesterday, they ______ at the National History Museum with their history teacher.",
         "illustration": "🏛️ 📜 💡",
         "options": [
@@ -1602,84 +1617,84 @@
           }
         ],
         "correct": "A",
-        "hint": "Nhìn mốc thời gian và xác định chủ ngữ số ít hay số nhiều.",
+        "hint": "Look at the time word and decide whether the subject is singular or plural.",
         "skillTag": "eng-g4-past-simple",
-        "solution": "Subject \"They\" in the past tense (Yesterday) uses \"were\"."
+        "solution": "Yesterday tells us to use the past tense. They takes were."
       },
       {
         "id": 2,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 4 – Global Success",
+        "bookTitle": "Grade 4 English • Global Success",
         "type": "input",
-        "tag": "Tiếng Anh 4 • Quá khứ đơn",
+        "tag": "English 4 • Fill in the blank",
         "prompt": "Put the verb in the past: \"Last Sunday, Lan ______ (visit) her grandparents.\"",
         "illustration": "👵 🏡 ✍️",
         "correct": "visited",
-        "hint": "Tìm dấu hiệu quá khứ và kiểm tra xem động từ có quy tắc không.",
+        "hint": "Find the past time phrase. Is the verb regular?",
         "skillTag": "eng-g4-past-simple",
-        "solution": "Regular verb \"visit\" + \"-ed\" = visited."
+        "solution": "Last Sunday is in the past. Add -ed to visit to get visited."
       },
       {
         "id": 3,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 4 – Global Success",
+        "bookTitle": "Grade 4 English • Global Success",
         "type": "match",
-        "tag": "Tiếng Anh 4 • Ghép chủ ngữ & was/were",
-        "prompt": "Match subject with the appropriate past sentence:",
+        "tag": "English 4 • Matching",
+        "prompt": "Use the clues to match each subject to the rest of the sentence.",
         "illustration": "🧩 🕰️ 💡",
         "pairs": [
           {
             "id": "p1",
-            "left": "I",
+            "left": "I (at home)",
             "right": "was at home yesterday"
           },
           {
             "id": "p2",
-            "left": "They",
+            "left": "They (at the zoo)",
             "right": "were at the zoo last Sunday"
           },
           {
             "id": "p3",
-            "left": "The students",
+            "left": "The students (in class)",
             "right": "were very active in class"
           },
           {
             "id": "p4",
-            "left": "My little sister",
+            "left": "My little sister (born in 2018)",
             "right": "was born in 2018"
           }
         ],
-        "hint": "Nhóm các chủ ngữ theo số ít và số nhiều.",
+        "hint": "Check the number of people and use the time or place clue.",
         "skillTag": "eng-g4-past-simple",
-        "solution": "Singular subjects take was; plural subjects take were."
+        "solution": "Use was with I and my little sister. Use were with they and the students. Check the time or place to finish each sentence."
       },
       {
         "id": 4,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 4 – Global Success",
+        "bookTitle": "Grade 4 English • Global Success",
         "type": "true_false",
-        "tag": "Tiếng Anh 4 • True / False",
-        "prompt": "In negative sentences in Past Simple with regular verbs, we use \"didn't + verb bare\".",
+        "tag": "English 4 • True or false",
+        "prompt": "In past simple negatives, we use “didn’t” followed by the base form of the verb.",
         "illustration": "🛑 ✍️ 💡",
         "options": [
           {
             "id": "T",
-            "text": "TRUE (Đúng)"
+            "text": "True"
           },
           {
             "id": "F",
-            "text": "FALSE (Sai)"
+            "text": "False"
           }
         ],
         "correct": "T",
-        "hint": "Khi đã có trợ động từ chỉ quá khứ, động từ chính có cần chia nữa không?",
+        "hint": "Which word already shows that the sentence is in the past?",
         "skillTag": "eng-g4-past-simple",
-        "solution": "E.g., \"She didn't go to school yesterday\" (verb returns to bare form)."
+        "solution": "After did not or didn’t, use the base form, as in “She didn’t play”."
       }
     ],
     "eng-g4-u5": [
       {
         "id": 1,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 4 – Global Success",
+        "bookTitle": "Grade 4 English • Global Success",
         "type": "choice",
-        "tag": "Tiếng Anh 4 • Comparative Adjectives",
+        "tag": "English 4 • Multiple choice",
         "prompt": "An elephant is ______ than a zebra.",
         "illustration": "🐘 🦓 ⚖️",
         "options": [
@@ -1701,27 +1716,27 @@
           }
         ],
         "correct": "A",
-        "hint": "Xét số âm tiết và phụ âm cuối của tính từ ngắn.",
+        "hint": "Check the last two letters of the short adjective before adding its ending.",
         "skillTag": "eng-g4-comparatives",
-        "solution": "\"Big\" has one vowel + one consonant -> double the consonant + -er: bigger."
+        "solution": "Big has a short vowel followed by one consonant. Double the g and add -er to get bigger."
       },
       {
         "id": 2,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 4 – Global Success",
+        "bookTitle": "Grade 4 English • Global Success",
         "type": "input",
-        "tag": "Tiếng Anh 4 • So sánh hơn",
+        "tag": "English 4 • Fill in the blank",
         "prompt": "Complete with the comparative form: \"English is ______ (easy) than Russian.\"",
         "illustration": "📖 🔤 ✍️",
         "correct": "easier",
-        "hint": "Nhìn chữ cái ngay trước đuôi y để chọn cách đổi đuôi.",
+        "hint": "Look at the letter before the final y.",
         "skillTag": "eng-g4-comparatives",
-        "solution": "Adjectives ending in consonant + y change y to i + -er: easy -> easier."
+        "solution": "Easy ends in a consonant and y. Change y to i and add -er to get easier."
       },
       {
         "id": 3,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 4 – Global Success",
+        "bookTitle": "Grade 4 English • Global Success",
         "type": "match",
-        "tag": "Tiếng Anh 4 • Ghép tính từ so sánh",
+        "tag": "English 4 • Matching",
         "prompt": "Match adjective with its comparative form:",
         "illustration": "🧩 📈 🎯",
         "pairs": [
@@ -1746,31 +1761,31 @@
             "right": "worse"
           }
         ],
-        "hint": "Tách những tính từ bất quy tắc trước khi ghép.",
+        "hint": "Find the two irregular adjectives first.",
         "skillTag": "eng-g4-comparatives",
-        "solution": "good -> better; bad -> worse are irregular comparatives."
+        "solution": "Tall adds -er. Happy changes y to i. Good and bad have special forms, better and worse."
       },
       {
         "id": 4,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 4 – Global Success",
+        "bookTitle": "Grade 4 English • Global Success",
         "type": "true_false",
-        "tag": "Tiếng Anh 4 • True / False",
+        "tag": "English 4 • True or false",
         "prompt": "We use \"than\" after comparative adjectives when comparing two things.",
         "illustration": "📏 ⚖️ 💡",
         "options": [
           {
             "id": "T",
-            "text": "TRUE (Đúng)"
+            "text": "True"
           },
           {
             "id": "F",
-            "text": "FALSE (Sai)"
+            "text": "False"
           }
         ],
         "correct": "T",
-        "hint": "Thử đặt câu so sánh chiều cao của hai bạn và quan sát từ nối.",
+        "hint": "Think of a sentence comparing the heights of two friends.",
         "skillTag": "eng-g4-comparatives",
-        "solution": "Structure: S1 + is/are + comparative adj + than + S2."
+        "solution": "Use than to introduce the second thing, as in “A train is faster than a bike”."
       }
     ]
   },

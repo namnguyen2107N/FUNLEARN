@@ -12,11 +12,16 @@ for (const grade of [3, 4, 5]) {
     assert.equal(subject.key, key);
     for (const lesson of subject.lessons) {
       const { id, summaryCard, skillTag } = lesson;
+      assert.match(lesson.topicId, /^[a-z]+(-[a-z]+)*$/, id);
+      for (const topic of lesson.relatedTopics ?? []) assert.match(topic, /^[a-z]+(-[a-z]+)*$/, id);
       assert.ok(id.startsWith(prefix) && skillTag.startsWith(prefix) && !ids.has(id), id);
       ids.add(id);
       assert.ok(bank.delete(id) && lesson.title && lesson.title === lesson.lessonTitle, id);
       assert.ok(summaryCard.keyPoints.length && summaryCard.example && summaryCard.title, id);
       const questions = data.questionBank[id];
+      if (key === 'tieng-anh') {
+        assert.doesNotMatch(JSON.stringify([lesson, questions]).normalize('NFD'), /[đ\u0300-\u036f]/iu, id);
+      }
       assert.deepEqual(new Set(questions.map(q => q.type)), new Set(['choice', 'input', 'match', 'true_false']), id);
       assert.equal(new Set(questions.map(q => q.id)).size, questions.length, id);
       for (const q of questions) {

@@ -40,7 +40,7 @@ async function loadGradeData(grade) {
       !['toan', 'tieng-viet', 'tieng-anh'].every(key => {
         const lessons = data.subjects?.[key]?.lessons;
         return Array.isArray(lessons) && lessons.length && lessons.every(lesson =>
-          lesson.id.includes(`-g${grade}-`) && data.questionBank[lesson.id]?.length);
+          lesson.id.includes(`-g${grade}-`) && lesson.topicId && Array.isArray(data.questionBank[lesson.id]) && data.questionBank[lesson.id].length);
       })) {
     throw new Error(`Invalid curriculum for grade ${grade}`);
   }
@@ -206,21 +206,30 @@ export function updateStreak() {
   }
 }
 
-/**
- * Select/change student grade (Grade 3, 4, 5)
- * @param {number} gradeNum
- */
-export function setGrade(gradeNum) {
+// Match by subject and explicit curriculum topics, never by week or array index.
+export function findTopicLesson(data, source) {
+  const lessons = data.subjects[source.subjectKey]?.lessons ?? [];
+  const topics = new Set([source.topicId, ...(source.relatedTopics ?? [])]);
+  const matches = lessons.filter(lesson =>
+    [lesson.topicId, ...(lesson.relatedTopics ?? [])].some(topic => topics.has(topic))
+  );
+  const progress = matches.map(lesson => ({ lesson, run: getLessonProgress(data, lesson.id) }));
+  const unfinished = progress.filter(item => item.run && !item.run.isFinished);
+  unfinished.sort((a, b) => (b.run.updatedAt ?? 0) - (a.run.updatedAt ?? 0));
+  return unfinished[0]?.lesson ?? matches.find(item => item.topicId === source.topicId) ?? matches[0];
+}
+
+// Commit the grade and its destination together only after the new curriculum loads.
+export function setGrade(gradeNum, { screen = state.currentScreen, subjectKey = state.activeSubject, lessonId = null } = {}) {
   const g = Number(gradeNum);
   if (![3, 4, 5].includes(g) || g === state.studentGrade) return;
+  if (screen === 'screen-exercise-room' && !lessonId) return;
 
-  state.activeLesson = null;
   state.studentGrade = g;
   state.studentAvatar = g === 3 ? '🌱' : (g === 4 ? '🌿' : '🌟');
-  if (state.currentScreen === 'screen-exercise-room') {
-    state.currentScreen = 'screen-practice-hub';
-  }
-
+  state.activeSubject = subjectKey;
+  state.activeLesson = lessonId;
+  state.currentScreen = screen;
   notify('GRADE_CHANGED', { grade: g });
 }
 

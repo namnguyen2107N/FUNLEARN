@@ -353,6 +353,19 @@ export function navigateScreen(targetScreenId) {
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
+let gradeNoticeTimer;
+export function renderGradeNotice(message = '', { retry = false, temporary = false } = {}) {
+  clearTimeout(gradeNoticeTimer);
+  const notice = document.getElementById('grade-notice');
+  const modal = document.getElementById('modal-summary');
+  if (modal.open) document.getElementById('summary-notice-slot').append(notice);
+  else document.getElementById('curriculum-status').before(notice);
+  notice.hidden = !message;
+  notice.querySelector('span').textContent = message;
+  notice.querySelector('button').hidden = !retry;
+  if (temporary) gradeNoticeTimer = setTimeout(() => { notice.hidden = true; }, 4500);
+}
+
 export function renderCurriculumStatus(message = '', retry = false) {
   const status = document.getElementById('curriculum-status');
   status.hidden = !message;
@@ -368,9 +381,17 @@ export function renderSummaryModal(lessonInfo, reviewing = false, run = null) {
   const modal = document.getElementById('modal-summary');
   if (!modal || !lessonInfo) return;
 
+  const english = lessonInfo.subjectKey === 'tieng-anh';
+  const subject = english ? `English • Grade ${lessonInfo.grade}` : lessonInfo.subjectTitle;
   const titleEl = document.getElementById('summary-modal-title');
+  for (const id of ['summary-modal-title', 'summary-modal-keypoints', 'summary-modal-example']) {
+    document.getElementById(id).lang = english ? 'en' : 'vi';
+  }
+  document.getElementById('summary-label').textContent = english ? 'Lesson notes' : 'Ghi nhớ kiến thức';
+  document.getElementById('summary-focus-label').textContent = english ? 'Remember' : 'Trọng tâm cần nhớ';
+  document.getElementById('summary-example-label').textContent = english ? 'Example' : 'Ví dụ trực quan';
   if (titleEl) {
-    titleEl.textContent = lessonInfo.lessonTitle || lessonInfo.title || 'Ghi nhớ kiến thức';
+    titleEl.textContent = `${subject} • ${lessonInfo.code} — ${lessonInfo.title}`;
   }
 
   const iconEl = document.getElementById('summary-modal-icon');
@@ -410,7 +431,7 @@ export function renderSummaryModal(lessonInfo, reviewing = false, run = null) {
     if (summary.example) {
       exampleWrapper.hidden = false;
       exampleWrapper.classList.remove('hidden');
-      exampleEl.textContent = summary.example;
+      exampleEl.textContent = summary.example.replace(/^(Example|Ví dụ):\s*/i, '');
     } else {
       exampleWrapper.hidden = true;
       exampleWrapper.classList.add('hidden');
@@ -505,6 +526,9 @@ export function renderHeader(state) {
     logoBox.appendChild(createOwlSvg(38, 'idle'));
   }
 
+  document.querySelectorAll('#summary-grades button').forEach(button => {
+    button.setAttribute('aria-pressed', String(Number(button.dataset.grade) === state.studentGrade));
+  });
   // Grade button highlight
   [3, 4, 5].forEach(num => {
     const btn = document.getElementById(`btn-grade-${num}`);
@@ -837,12 +861,23 @@ export function renderQuestionStage(session) {
   if (!q) return;
 
   const qType = q.type || 'choice';
+  const { english } = session;
+  const card = document.getElementById('ex-question-card');
+  card.lang = english ? 'en' : 'vi';
+  const speak = document.getElementById('btn-tts-prompt');
+  speak.title = english ? 'Read the question aloud' : 'Nghe đọc đề bài';
+  speak.setAttribute('aria-label', speak.title);
+  card.querySelector('#btn-ex-check span').textContent = english ? 'CHECK ANSWER' : 'KIỂM TRA ĐÁP ÁN';
+  card.querySelector('#ex-hint-box div span:last-child').textContent = english ? 'HINT' : 'GỢI Ý & PHƯƠNG PHÁP';
+  const solutionHeading = english ? 'EXPLANATION' : 'HƯỚNG DẪN GIẢI TỪNG BƯỚC';
+  card.querySelector('#ex-solution-box div span:last-child').textContent = solutionHeading;
+  card.querySelector('#ex-solution-box').setAttribute('aria-label', solutionHeading);
 
   // Smooth Progress Bar & Counter
   const total = session.getTotalCount();
   const counterEl = document.getElementById('ex-counter-label');
   if (counterEl) {
-    counterEl.textContent = `Câu ${session.currentIndex + 1} / ${total}`;
+    counterEl.textContent = `${english ? 'Question' : 'Câu'} ${session.currentIndex + 1} / ${total}`;
   }
 
   const progressBar = document.getElementById('ex-progress-bar');
@@ -853,9 +888,13 @@ export function renderQuestionStage(session) {
 
   const breadcrumbEl = document.getElementById('ex-breadcrumb-tag');
   if (breadcrumbEl) {
-    const subjectTitle = session.lessonInfo.subjectTitle || 'Luyện Tập';
+    const subjectTitle = english ? `English • Grade ${session.grade}` : session.lessonInfo.subjectTitle;
+    const theory = document.getElementById('btn-open-theory');
+    theory.lastElementChild.textContent = english ? 'Notes' : 'Ghi nhớ';
+    theory.title = english ? 'Review lesson notes' : 'Xem lại lý thuyết và ghi nhớ';
     const lessonTitle = session.lessonInfo.lessonTitle || session.lessonInfo.title || 'Chuyên đề';
-    breadcrumbEl.textContent = `${subjectTitle} • ${lessonTitle}`;
+    document.getElementById('ex-lesson-title').textContent = subjectTitle;
+    breadcrumbEl.textContent = `${session.lessonInfo.code} • ${lessonTitle}`;
   }
 
   const tagEl = document.getElementById('ex-tag');
@@ -877,7 +916,7 @@ export function renderQuestionStage(session) {
   // Initial State: "Chưa trả lời", ẨN gợi ý và lời giải
   const statusBadge = document.getElementById('ex-status-badge');
   if (statusBadge) {
-    statusBadge.textContent = 'Chưa trả lời';
+    statusBadge.textContent = english ? 'Not answered' : 'Chưa trả lời';
     statusBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-600';
   }
 
@@ -918,7 +957,7 @@ export function renderQuestionStage(session) {
     const isLast = session.isLastQuestion();
     btnNext.replaceChildren();
     const spanText = document.createElement('span');
-    spanText.textContent = isLast ? 'HOÀN THÀNH 🎉' : 'CÂU TIẾP THEO';
+    spanText.textContent = english ? (isLast ? 'FINISH 🎉' : 'NEXT QUESTION') : (isLast ? 'HOÀN THÀNH 🎉' : 'CÂU TIẾP THEO');
     const spanArrow = document.createElement('span');
     spanArrow.textContent = isLast ? '' : '➔';
     btnNext.append(spanText, spanArrow);
@@ -975,7 +1014,7 @@ export function renderQuestionStage(session) {
     const label = document.createElement('label');
     label.className = 'block text-xs font-black uppercase text-slate-600 tracking-wider';
     label.htmlFor = 'ex-input-field';
-    const format = inputFormat(q);
+    const format = inputFormat(q, english);
     label.textContent = format.guide;
 
     const input = document.createElement('input');
@@ -986,7 +1025,7 @@ export function renderQuestionStage(session) {
     input.value = session.inputValue;
     input.maxLength = 160;
     input.className = 'w-full h-16 px-6 text-2xl font-black text-center text-slate-900 bg-white border-2 border-slate-300 focus:border-[#62C9F3] focus:outline-none rounded-2xl shadow-inner';
-    input.placeholder = 'Nhập câu trả lời...';
+    input.placeholder = english ? 'Your answer' : 'Nhập câu trả lời...';
 
     container.append(label, input);
     answerZone.appendChild(container);
@@ -995,7 +1034,7 @@ export function renderQuestionStage(session) {
     renderMatchInteraction(answerZone, q, session);
   }
 
-  document.getElementById('run-stars').textContent = `Lượt này: ${session.summary().starsEarned} ⭐`;
+  document.getElementById('run-stars').textContent = `${english ? 'This round' : 'Lượt này'}: ${session.summary().starsEarned} ⭐`;
   const previous = session.feedback();
   if (previous) renderFeedback(previous, session, true);
   applyA11ySettings();
@@ -1010,11 +1049,16 @@ export function renderQuestionStage(session) {
 function renderMatchInteraction(container, q, session) {
   const instructions = document.createElement('p');
   instructions.className = 'mb-3 text-sm font-bold text-slate-600';
-  instructions.textContent = 'Chọn một mục ở Cột A, rồi chọn mục tương ứng ở Cột B. Chọn lại mục đã ghép ở Cột B để bỏ ghép.';
+  const { english } = session;
+  const pairLabel = english ? 'Pair' : 'Cặp';
+  instructions.textContent = english
+    ? 'Choose an item in Column A, then its match in Column B. Tap a matched item in Column B again to undo.'
+    : 'Chọn một mục ở Cột A, rồi chọn mục tương ứng ở Cột B. Chọn lại mục đã ghép ở Cột B để bỏ ghép.';
 
   const outer = document.createElement('div');
   outer.className = 'p-4 bg-slate-50/70 rounded-3xl border-2 border-slate-200 relative';
   outer.id = 'match-grid-container';
+  outer.style.setProperty('--match-rows', q.pairs.length + 1);
 
   // SVG Overlay for drawing Bezier connecting curves
   const svgOverlay = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -1027,7 +1071,7 @@ function renderMatchInteraction(container, q, session) {
   leftCol.id = 'match-left-col';
   const leftHeader = document.createElement('p');
   leftHeader.className = 'text-xs font-black uppercase text-slate-500';
-  leftHeader.textContent = 'Cột A';
+  leftHeader.textContent = english ? 'Column A' : 'Cột A';
   leftCol.appendChild(leftHeader);
 
   const rightCol = document.createElement('div');
@@ -1035,7 +1079,7 @@ function renderMatchInteraction(container, q, session) {
   rightCol.id = 'match-right-col';
   const rightHeader = document.createElement('p');
   rightHeader.className = 'text-xs font-black uppercase text-slate-500';
-  rightHeader.textContent = 'Cột B';
+  rightHeader.textContent = english ? 'Column B' : 'Cột B';
   rightCol.appendChild(rightHeader);
 
   const pairNumbers = new Map(q.pairs.map((pair, index) => [pair.id, index + 1]));
@@ -1048,14 +1092,15 @@ function renderMatchInteraction(container, q, session) {
       button.setAttribute('aria-pressed', String(active));
       button.classList.toggle('bg-sky-100', active);
       button.classList.toggle('border-emerald-500', paired);
-      button.querySelector('.match-left-status').textContent = active ? 'Đang chọn' : (paired ? `Cặp ${pairNumbers.get(id)}` : 'Chọn');
+      button.querySelector('.match-left-status').textContent = active ? (english ? 'Selected' : 'Đang chọn')
+        : paired ? `${pairLabel} ${pairNumbers.get(id)}` : (english ? 'Select' : 'Chọn');
     });
     rightCol.querySelectorAll('.match-right-item').forEach(button => {
       const left = leftByRight.get(button.dataset.match);
       const paired = left !== undefined;
       button.classList.toggle('border-emerald-500', paired);
       button.classList.toggle('bg-emerald-50', paired);
-      button.querySelector('.match-status').textContent = paired ? `Cặp ${pairNumbers.get(left)}` : 'Ghép';
+      button.querySelector('.match-status').textContent = paired ? `${pairLabel} ${pairNumbers.get(left)}` : (english ? 'Match' : 'Ghép');
     });
     drawMatchBezierCurves(outer, session);
   }
@@ -1068,7 +1113,6 @@ function renderMatchInteraction(container, q, session) {
     lText.textContent = p.left;
     const lBadge = document.createElement('span');
     lBadge.className = 'match-left-status text-xs bg-slate-100 px-2 py-0.5 rounded-md';
-    lBadge.textContent = 'Chọn';
     lBtn.append(lText, lBadge);
 
     lBtn.addEventListener('click', () => {
@@ -1091,7 +1135,6 @@ function renderMatchInteraction(container, q, session) {
     rText.textContent = p.right;
     const rStatus = document.createElement('span');
     rStatus.className = 'match-status text-xs text-slate-600';
-    rStatus.textContent = 'Ghép';
     rBtn.append(rText, rStatus);
 
     rBtn.addEventListener('click', () => {
@@ -1100,7 +1143,7 @@ function renderMatchInteraction(container, q, session) {
       } else if (Object.values(session.matchedPairs).includes(p.id)) {
         session.unpairMatch(p.id);
       } else {
-        renderQuestionNotice('Em hãy chọn một mục ở Cột A trước nhé!');
+        renderQuestionNotice(english ? 'Choose an item in Column A first.' : 'Em hãy chọn một mục ở Cột A trước nhé!');
         return;
       }
       session.save();
@@ -1169,7 +1212,8 @@ export function renderQuestionNotice(message = '') {
  * @param {object} session
  */
 export function renderFeedback(result, session, restoring = false) {
-  document.getElementById('run-stars').textContent = `Lượt này: ${session.summary().starsEarned} ⭐`;
+  const { english } = session;
+  document.getElementById('run-stars').textContent = `${english ? 'This round' : 'Lượt này'}: ${session.summary().starsEarned} ⭐`;
   renderQuestionNotice();
   const card = document.getElementById('ex-question-card');
   const feedbackBox = document.getElementById('ex-feedback-box');
@@ -1202,7 +1246,7 @@ export function renderFeedback(result, session, restoring = false) {
     feedbackBox.append(icon, info);
 
     if (statusBadge) {
-      statusBadge.textContent = '✓ Đã hoàn thành';
+      statusBadge.textContent = english ? '✓ Completed' : '✓ Đã hoàn thành';
       statusBadge.className = 'text-xs font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
     }
 
@@ -1234,7 +1278,7 @@ export function renderFeedback(result, session, restoring = false) {
     feedbackBox.replaceChildren();
 
     const tier = result.tier || result.attempts || 1;
-    statusBadge.textContent = `Đã thử ${tier} lần`;
+    statusBadge.textContent = english ? `Attempts: ${tier}` : `Đã thử ${tier} lần`;
     if (result.wrongChoice) {
       const wrongBtn = document.querySelector(`.option-item[data-id="${CSS.escape(result.wrongChoice)}"]`);
       if (wrongBtn) {
@@ -1307,7 +1351,7 @@ export function renderFeedback(result, session, restoring = false) {
       if (solutionBox && solutionText) {
         solutionBox.hidden = false;
         solutionBox.classList.remove('hidden');
-        solutionText.textContent = `Đáp án: ${result.correctAnswer}\nHướng dẫn: ${result.solution}`;
+        solutionText.textContent = english ? `Answer: ${result.correctAnswer}\n${result.solution}` : `Đáp án: ${result.correctAnswer}\nHướng dẫn: ${result.solution}`;
       }
 
       // Unlock Next Question Button so child is NOT trapped!
@@ -1322,7 +1366,7 @@ export function renderFeedback(result, session, restoring = false) {
       }
 
       if (statusBadge) {
-        statusBadge.textContent = 'Đã xem hướng dẫn giải';
+        statusBadge.textContent = english ? 'Solution shown' : 'Đã xem hướng dẫn giải';
         statusBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
       }
     }

@@ -11,7 +11,9 @@ import * as quizEngine from './quizEngine.js';
 import * as renderer from './renderer.js';
 
 let currentGradeData = null;
-let pendingLessonId = null;
+let pendingLesson = null;
+let gradeRequest = 0;
+let retryGrade = null;
 let curriculumRequest = 0;
 const curriculumScreens = new Set(['screen-subject-detail', 'screen-practice-hub', 'screen-analytics']);
 
@@ -24,9 +26,10 @@ function handleStateChange(state, event) {
   renderer.renderHeader(state);
   if (event === 'NAME_CHANGED' || event === 'ANSWER_RECORDED' || event === 'STREAK_UPDATED') return;
 
+  cancelGradeChange();
   if (state.currentScreen !== 'screen-exercise-room') {
     quizEngine.closeQuiz();
-    pendingLessonId = null;
+    pendingLesson = null;
   }
   if (currentGradeData?.grade !== state.studentGrade) currentGradeData = null;
   document.title = `FUNLEARN • Khối ${state.studentGrade} • Học vui mỗi ngày`;
@@ -52,6 +55,7 @@ function handleStateChange(state, event) {
     renderer.renderCurriculumStatus(`Đang tải học liệu Khối ${state.studentGrade}…`);
   } else {
     renderCurriculum(state, currentGradeData);
+    return;
   }
   store.fetchGradeData(state.studentGrade).then(data => {
     if (request !== curriculumRequest) return;
@@ -92,33 +96,84 @@ function renderCurriculum(state, data) {
   if (state.currentScreen === 'screen-analytics') renderer.renderSkills(state, data);
 }
 
-/**
- * Open Step 1 Theory Summary for a lesson, or start directly if already reviewing
- * @param {string} lessonId
- */
-function openLessonStep1(lessonId) {
-  if (currentGradeData?.grade !== store.getState().studentGrade) return;
-  pendingLessonId = lessonId;
+function cancelGradeChange() {
+  gradeRequest++;
+  retryGrade = null;
+  document.querySelector('[data-action="login"]').disabled = false;
+  renderer.renderGradeNotice();
+}
 
-  // Find lesson information
-  let foundLesson = null;
-  if (currentGradeData && currentGradeData.subjects) {
-    for (const sub of Object.values(currentGradeData.subjects)) {
-      if (sub.lessons) {
-        foundLesson = sub.lessons.find(l => l.id === lessonId);
-        if (foundLesson) {
-          foundLesson = { ...foundLesson, subjectTitle: sub.title, icon: sub.icon };
-          break;
-        }
-      }
-    }
+async function changeGrade(grade) {
+  const state = store.getState();
+  cancelGradeChange();
+  if (![3, 4, 5].includes(grade) || grade === state.studentGrade) return;
+  const request = gradeRequest;
+  const summaryOpen = document.getElementById('modal-summary').open;
+  const session = quizEngine.getActiveSession();
+  const source = session?.lessonInfo ?? (summaryOpen ? pendingLesson : null);
+  if (state.currentScreen === 'screen-start') document.querySelector('[data-action="login"]').disabled = true;
+  renderer.renderGradeNotice(`Đang tải bài lớp ${grade}…`);
+
+  let data;
+  try {
+    data = await store.fetchGradeData(grade);
+  } catch (error) {
+    if (request !== gradeRequest) return;
+    console.warn('[Main] Grade switch failed', error);
+    document.querySelector('[data-action="login"]').disabled = false;
+    retryGrade = grade;
+    renderer.renderGradeNotice(`Chưa tải được lớp ${grade}. Em vẫn đang ở lớp ${state.studentGrade}.`, { retry: true });
+    return;
+  }
+  if (request !== gradeRequest) return;
+
+  currentGradeData = data;
+  if (!source) {
+    store.setGrade(grade);
+    return;
   }
 
-  if (foundLesson && foundLesson.summaryCard) {
-    renderer.renderSummaryModal(foundLesson, false, store.getLessonProgress(currentGradeData, lessonId));
+  const subjectKey = source.subjectKey;
+  const subject = data.subjects[subjectKey];
+  const lesson = store.findTopicLesson(data, source);
+  session?.save();
+  const saved = session && document.getElementById('storage-warning').hidden
+    ? ` Bài lớp ${state.studentGrade} đã được lưu.` : '';
+  if (!lesson) {
+    renderer.closeSummaryModal();
+    store.setGrade(grade, { screen: 'screen-subject-detail', subjectKey });
+    renderer.renderGradeNotice(`Lớp ${grade} chưa có bài cùng chủ đề. Em chọn một bài khác trong môn ${subject.title} nhé.${saved}`);
   } else {
-    // If no summary card, start quiz directly
-    launchQuiz(lessonId);
+    const progress = store.getLessonProgress(data, lesson.id);
+    if (!session || progress?.isFinished) {
+      // A completed lesson requires explicit replay, even when selected by topic.
+      store.setGrade(grade, { screen: 'screen-subject-detail', subjectKey });
+      openLessonStep1(lesson.id);
+    } else {
+      const next = quizEngine.startQuiz(lesson.id, data);
+      store.setGrade(grade, { screen: 'screen-exercise-room', subjectKey, lessonId: lesson.id });
+      renderer.renderQuestionStage(next);
+      next.save();
+      if (summaryOpen) renderer.renderSummaryModal(next.lessonInfo, true);
+    }
+    renderer.renderGradeNotice(`Đã chuyển sang ${subject.title}.${saved}`, { temporary: true });
+  }
+  if (document.getElementById('modal-summary').open) document.getElementById('modal-summary').scrollTop = 0;
+  else window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function openLessonStep1(lessonId) {
+  if (currentGradeData?.grade !== store.getState().studentGrade) return;
+  for (const [subjectKey, sub] of Object.entries(currentGradeData.subjects)) {
+    const lesson = sub.lessons.find(item => item.id === lessonId);
+    if (!lesson) continue;
+    pendingLesson = { ...lesson, grade: currentGradeData.grade, subjectKey, subjectTitle: sub.title, icon: sub.icon };
+    if (lesson.summaryCard) {
+      renderer.renderSummaryModal(pendingLesson, false, store.getLessonProgress(currentGradeData, lessonId));
+    } else {
+      launchQuiz(lessonId);
+    }
+    return;
   }
 }
 
@@ -128,6 +183,7 @@ function openLessonStep1(lessonId) {
  */
 function launchQuiz(lessonId) {
   renderer.closeSummaryModal();
+  pendingLesson = null;
   const previous = store.getLessonProgress(currentGradeData, lessonId);
   showQuiz(quizEngine.startQuiz(lessonId, currentGradeData, previous?.isFinished));
 }
@@ -254,11 +310,19 @@ function setupEventDelegation() {
     if (!target) return;
 
     const action = target.dataset.action;
+    if (['start-lesson', 'open-theory', 'close-summary', 'resume-quiz', 'next-question'].includes(action)) {
+      cancelGradeChange();
+    }
 
     switch (action) {
       case 'change-grade': {
         const g = Number(target.dataset.grade);
-        if (g) store.setGrade(g);
+        changeGrade(g);
+        break;
+      }
+
+      case 'retry-grade': {
+        if (retryGrade) changeGrade(retryGrade);
         break;
       }
 
@@ -313,8 +377,8 @@ function setupEventDelegation() {
 
       // Step 2: Proceed from Theory to Practice
       case 'start-quiz-from-summary': {
-        if (pendingLessonId) {
-          launchQuiz(pendingLessonId);
+        if (pendingLesson) {
+          launchQuiz(pendingLesson.id);
         } else {
           renderer.closeSummaryModal();
         }
@@ -398,6 +462,7 @@ function setupEventDelegation() {
     }
   });
 
+  document.getElementById('modal-summary').addEventListener('cancel', cancelGradeChange);
   document.getElementById('modal-completion').addEventListener('cancel', () => store.setScreen('screen-home'));
   document.body.addEventListener('keydown', (e) => {
     if (e.isComposing) return;
@@ -406,8 +471,12 @@ function setupEventDelegation() {
       e.preventDefault();
       const offset = ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : (e.key.startsWith('Arrow') ? 1 : 0);
       const grade = 3 + ((Number(radio.dataset.grade) - 3 + offset + 3) % 3);
-      store.setGrade(grade);
-      document.getElementById(`grade-card-${grade}`).focus();
+      changeGrade(grade).then(() => {
+        const current = store.getState();
+        if (current.currentScreen === 'screen-start' && current.studentGrade === grade) {
+          document.getElementById(`grade-card-${grade}`).focus();
+        }
+      });
       return;
     }
     const card = e.target.closest('[role="button"][data-action]');

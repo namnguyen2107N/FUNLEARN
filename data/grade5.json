@@ -16,6 +16,7 @@
       "lessons": [
         {
           "id": "toan-g5-w1",
+          "topicId": "fractions",
           "code": "Tuần 01",
           "title": "Ôn tập khái niệm Phân số, phân số bằng nhau & So sánh với 1",
           "status": "ready",
@@ -34,6 +35,7 @@
         },
         {
           "id": "toan-g5-w2",
+          "topicId": "fractions",
           "code": "Tuần 02",
           "title": "Bốn phép tính phân số, phân số thập phân & Hỗn số",
           "status": "ready",
@@ -52,6 +54,7 @@
         },
         {
           "id": "toan-g5-w3",
+          "topicId": "decimals",
           "code": "Tuần 03",
           "title": "Số thập phân, phép tính và đổi số đo",
           "status": "ready",
@@ -69,9 +72,10 @@
         },
         {
           "id": "toan-g5-w4",
+          "topicId": "percentages",
           "code": "Tuần 04",
           "title": "Tỉ số phần trăm & 3 dạng toán về tỉ số phần trăm",
-          "status": "locked",
+          "status": "ready",
           "lessonTitle": "Tỉ số phần trăm & 3 dạng toán về tỉ số phần trăm",
           "skillTag": "toan-g5-ti-so-phan-tram",
           "summaryCard": {
@@ -86,9 +90,10 @@
         },
         {
           "id": "toan-g5-w5",
+          "topicId": "geometry-motion",
           "code": "Tuần 05",
           "title": "Hình học và chuyển động đều",
-          "status": "locked",
+          "status": "ready",
           "lessonTitle": "Hình học và chuyển động đều",
           "skillTag": "toan-g5-chuyen-dong-deu",
           "summaryCard": {
@@ -118,6 +123,7 @@
       "lessons": [
         {
           "id": "tv-g5-b1",
+          "topicId": "capitalization",
           "code": "Chuyên đề 01",
           "title": "Quy tắc viết hoa tên riêng, tên địa lí Việt Nam & Quốc tế",
           "status": "ready",
@@ -135,6 +141,7 @@
         },
         {
           "id": "tv-g5-b2",
+          "topicId": "word-meanings",
           "code": "Chuyên đề 02",
           "title": "Từ đồng nghĩa, Từ trái nghĩa, Từ đồng âm & Từ nhiều nghĩa",
           "status": "ready",
@@ -152,6 +159,7 @@
         },
         {
           "id": "tv-g5-b3",
+          "topicId": "conjunctions",
           "code": "Chuyên đề 03",
           "title": "Đại từ xưng hô, Quan hệ từ & Các cặp quan hệ từ hô ứng",
           "status": "ready",
@@ -169,9 +177,10 @@
         },
         {
           "id": "tv-g5-b4",
+          "topicId": "compound-sentences",
           "code": "Chuyên đề 04",
           "title": "Câu ghép & Các cách nối các vế câu ghép",
-          "status": "locked",
+          "status": "ready",
           "lessonTitle": "Câu ghép & Các cách nối các vế câu ghép",
           "skillTag": "tv-g5-cau-ghep",
           "summaryCard": {
@@ -186,9 +195,10 @@
         },
         {
           "id": "tv-g5-b5",
+          "topicId": "cohesion",
           "code": "Chuyên đề 05",
           "title": "Liên kết câu trong đoạn văn & Cảm thụ văn học miêu tả",
-          "status": "locked",
+          "status": "ready",
           "lessonTitle": "Liên kết câu trong đoạn văn & Cảm thụ văn học miêu tả",
           "skillTag": "tv-g5-lien-ket-cau",
           "summaryCard": {
@@ -215,84 +225,93 @@
       "lessons": [
         {
           "id": "eng-g5-u1",
-          "code": "Chuyên đề 01",
-          "title": "Articles \"A, An, The\" & Zero Article (Mạo từ xác định/không xác định)",
+          "topicId": "articles",
+          "code": "Unit 01",
+          "title": "A, An, The and No Article",
           "status": "ready",
-          "lessonTitle": "Articles \"A, An, The\" & Zero Article (Mạo từ xác định/không xác định)",
+          "lessonTitle": "A, An, The and No Article",
           "skillTag": "eng-g5-articles-advanced",
           "summaryCard": {
-            "title": "Articles 'A, An, The' and Zero Article",
+            "title": "A, An, The and No Article",
             "keyPoints": [
-              "'A / An': Dùng cho danh từ số ít, đếm được, nhắc đến lần đầu tiên (I saw a cat).",
-              "The dùng cho sự vật đã xác định, duy nhất hoặc đã được nhắc đến trước đó.",
-              "Zero article (Không mạo từ): Trước bữa ăn (breakfast), môn thể thao (football), tên môn học (math)."
+              "Use a or an when you first mention a singular countable thing.",
+              "Use the when both people know which thing you mean.",
+              "We often leave out articles before languages, sports and meals."
             ],
             "example": "Example: A bird landed nearby. The bird began to sing. We had lunch outside."
           }
         },
         {
           "id": "eng-g5-u2",
-          "code": "Chuyên đề 02",
-          "title": "Quantifiers: Some, Any, Much, Many, A lot of, A few, A little",
+          "topicId": "quantifiers",
+          "code": "Unit 02",
+          "title": "Words for Amounts and Numbers",
           "status": "ready",
-          "lessonTitle": "Quantifiers: Some, Any, Much, Many, A lot of, A few, A little",
+          "lessonTitle": "Words for Amounts and Numbers",
           "skillTag": "eng-g5-quantifiers",
           "summaryCard": {
-            "title": "Quantifiers: Some, Any, Much, Many, A lot of",
+            "title": "Words for Amounts and Numbers",
             "keyPoints": [
-              "'Some': Dùng trong câu khẳng định và lời mời lịch sự (Would you like some tea?).",
-              "'Any': Dùng trong câu phủ định và câu hỏi (Do you have any apples? / I don't have any money).",
-              "'Much' (không đếm được) vs 'Many' (đếm được số nhiều); 'A few' (một vài, đếm được) vs 'A little' (một chút, không đếm được)."
+              "Use some in positive sentences and offers. Use any in most questions and negatives.",
+              "Use many with things you can count and much with things you measure.",
+              "Use a few with plural countable nouns and a little with uncountable nouns."
             ],
             "example": "Example: 'There is a little milk left.' | 'I have a few friends here.'"
           }
         },
         {
           "id": "eng-g5-u3",
-          "code": "Chuyên đề 03",
-          "title": "Tenses: Present Simple, Past Simple & Future Simple",
+          "topicId": "present-simple",
+          "relatedTopics": [
+            "past-simple"
+          ],
+          "code": "Unit 03",
+          "title": "Present, Past and Future Simple",
           "status": "ready",
-          "lessonTitle": "Tenses: Present Simple, Past Simple & Future Simple",
+          "lessonTitle": "Present, Past and Future Simple",
           "skillTag": "eng-g5-three-tenses",
           "summaryCard": {
-            "title": "Tenses: Present Simple, Past Simple & Future Simple",
+            "title": "Present, Past and Future Simple",
             "keyPoints": [
-              "Present Simple: Thói quen, sự thật (S + V/Vs/Ves). Dấu hiệu: always, every day.",
-              "Past Simple: Hành động đã kết thúc trong quá khứ (S + V2/Ved). Dấu hiệu: yesterday, ago, last...",
-              "Future Simple: Hành động sẽ xảy ra trong tương lai (S + will + V-inf). Dấu hiệu: tomorrow, next week."
+              "Use the present simple for habits.",
+              "Use the past simple for finished actions.",
+              "Use will and the base verb for the future simple."
             ],
-            "example": "Example: 'She plays piano every day. Yesterday she played well. Tomorrow she will play again.'"
+            "example": "Example: I walk to school every day. Yesterday I walked to the park. Tomorrow I will walk to the library."
           }
         },
         {
           "id": "eng-g5-u4",
-          "code": "Chuyên đề 04",
-          "title": "Superlative Adjectives & Comparison structures",
-          "status": "locked",
-          "lessonTitle": "Superlative Adjectives & Comparison structures",
+          "topicId": "comparison",
+          "code": "Unit 04",
+          "title": "Superlative Adjectives",
+          "status": "ready",
+          "lessonTitle": "Superlative Adjectives",
           "skillTag": "eng-g5-superlatives",
           "summaryCard": {
-            "title": "Superlative Adjectives (So sánh nhất)",
+            "title": "Superlative Adjectives",
             "keyPoints": [
-              "Tính từ ngắn: the + adj + '-est' (the tallest, the fastest, the biggest).",
-              "Tính từ dài: the most + adj (the most beautiful, the most expensive).",
-              "Bất quy tắc: good -> the best; bad -> the worst; far -> the farthest."
+              "Use a superlative to compare one thing with a whole group.",
+              "Many short adjectives add -est. Use most with many longer adjectives.",
+              "Some adjectives have special superlative forms."
             ],
             "example": "Example: This is the longest road in our town."
           }
         },
         {
           "id": "eng-g5-u5",
-          "code": "Chuyên đề 05",
-          "title": "Prepositions of Place and Time & Conditionals Type 1",
-          "status": "locked",
-          "lessonTitle": "Prepositions of Place and Time & Conditionals Type 1",
+          "topicId": "conditionals",
+          "code": "Unit 05",
+          "title": "Time Prepositions and the First Conditional",
+          "status": "ready",
+          "lessonTitle": "Time Prepositions and the First Conditional",
           "skillTag": "eng-g5-conditionals-prepositions",
           "summaryCard": {
-            "title": "Conditionals Type 1 & Prepositions of Time",
+            "title": "Time Prepositions and the First Conditional",
             "keyPoints": [
-              "Câu điều kiện loại 1 (Có thể xảy ra ở hiện tại/tương lai): If + S + V(hiện tại đơn), S + will + V-inf.",
-              "Giới từ chỉ thời gian: 'At' (giờ: at 7 o'clock), 'On' (ngày, thứ: on Monday, on May 5th), 'In' (tháng, năm, mùa: in 2026, in July, in summer)."
+              "Use at for clock times, on for days and in for months.",
+              "Use from and to for the start and end of a period.",
+              "In the first conditional, use the present simple after if and will with a base verb for the result."
             ],
             "example": "Example: If you practise, you will improve. Our class starts at nine on Friday."
           }
@@ -1307,10 +1326,10 @@
     "eng-g5-u1": [
       {
         "id": 1,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 5 (Global Success)",
+        "bookTitle": "Grade 5 English • Global Success",
         "type": "choice",
-        "tag": "Tiếng Anh 5 • Trắc nghiệm",
-        "prompt": "Which sentence correctly uses ZERO ARTICLE (không dùng mạo từ)?",
+        "tag": "English 5 • Multiple choice",
+        "prompt": "Which sentence correctly leaves out the article?",
         "illustration": "🇻🇳 🗣️ 💡",
         "options": [
           {
@@ -1331,84 +1350,84 @@
           }
         ],
         "correct": "B",
-        "hint": "Xét cách dùng mạo từ trước tên ngôn ngữ, năm và bữa ăn.",
+        "hint": "Look at how each sentence uses articles before languages, dates or meals.",
         "skillTag": "eng-g5-articles-advanced",
-        "solution": "Quy tắc Zero Article: Không dùng mạo từ trước tên ngôn ngữ (English, Vietnamese), năm/tháng, và bữa ăn (breakfast)!"
+        "solution": "Names of languages usually take no article. Say “I can speak English very well.”"
       },
       {
         "id": 2,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 5 (Global Success)",
+        "bookTitle": "Grade 5 English • Global Success",
         "type": "input",
-        "tag": "Tiếng Anh 5 • Điền từ",
+        "tag": "English 5 • Fill in the blank",
         "prompt": "Fill in the blank with \"a\", \"an\", or \"the\": \"Look up at the sky! [.....] Sun is shining brightly.\"",
         "illustration": "☀️ 🌤️ ✏️",
         "correct": "The",
-        "hint": "Danh từ ở đây chỉ một vật duy nhất hay một vật bất kỳ?",
+        "hint": "Is this a unique object in our sky?",
         "skillTag": "eng-g5-articles-advanced",
-        "solution": "Dùng mạo từ xác định \"The\" trước các vật thể duy nhất trong tự nhiên: The Sun (Mặt trời), The Moon (Mặt trăng), The Earth (Trái đất)."
+        "solution": "We know which sun we mean. Use the definite article in “The sun is shining brightly.”"
       },
       {
         "id": 3,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 5 (Global Success)",
+        "bookTitle": "Grade 5 English • Global Success",
         "type": "match",
-        "tag": "Tiếng Anh 5 • Ghép nối",
+        "tag": "English 5 • Matching",
         "prompt": "Match article usage with corresponding example:",
         "illustration": "🎹 🏆 🎯",
         "pairs": [
           {
             "id": "p1",
-            "left": "Nhạc cụ (Musical instruments)",
+            "left": "A musical instrument",
             "right": "She is playing the piano."
           },
           {
             "id": "p2",
-            "left": "So sánh nhất (Superlative)",
+            "left": "A superlative",
             "right": "She is the best student."
           },
           {
             "id": "p3",
-            "left": "Vật thể duy nhất",
+            "left": "A unique object",
             "right": "The Sun is shining."
           },
           {
             "id": "p4",
-            "left": "Tên quốc gia thông thường",
+            "left": "A country name",
             "right": "I am from Vietnam."
           }
         ],
-        "hint": "Nhóm theo nhạc cụ, địa danh, vật duy nhất và dạng so sánh.",
+        "hint": "Look for a country, a musical instrument, a unique object and a comparison.",
         "skillTag": "eng-g5-articles-advanced",
-        "solution": "Nhạc cụ: the piano; so sánh nhất: the best; vật duy nhất: the Sun; quốc gia thông thường không dùng mạo từ: Vietnam."
+        "solution": "Use the with the piano, a superlative and the sun. Most country names take no article."
       },
       {
         "id": 4,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 5 (Global Success)",
+        "bookTitle": "Grade 5 English • Global Success",
         "type": "true_false",
-        "tag": "Tiếng Anh 5 • Đúng / Sai",
+        "tag": "English 5 • True or false",
         "prompt": "We usually put “the” before the name of a language in a sentence like “I speak French”.",
         "illustration": "💡",
         "options": [
           {
             "id": "T",
-            "text": "TRUE (Đúng)"
+            "text": "True"
           },
           {
             "id": "F",
-            "text": "FALSE (Sai)"
+            "text": "False"
           }
         ],
         "correct": "F",
-        "hint": "Kiểm tra xem danh từ chỉ tên một ngôn ngữ có cần mạo từ không.",
+        "hint": "Try naming a language you speak. Do you need an article?",
         "skillTag": "eng-g5-articles-advanced",
-        "solution": "Khi nói về ngôn ngữ mình sử dụng, ta nói I speak French, không thêm the trước French."
+        "solution": "We say “I speak French” because names of languages usually take no article."
       }
     ],
     "eng-g5-u2": [
       {
         "id": 1,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 5 – Global Success",
+        "bookTitle": "Grade 5 English • Global Success",
         "type": "choice",
-        "tag": "Tiếng Anh 5 • Quantifiers",
+        "tag": "English 5 • Multiple choice",
         "prompt": "Fill in the blank: \"Is there ______ orange juice left in the pitcher?\"",
         "illustration": "🍊 🍹 ❓",
         "options": [
@@ -1430,84 +1449,84 @@
           }
         ],
         "correct": "A",
-        "hint": "Xét dạng câu nghi vấn và khả năng đếm của danh từ.",
+        "hint": "This is a neutral question asking if something is left. Can you count juice directly?",
         "skillTag": "eng-g5-quantifiers",
-        "solution": "In questions and negative sentences, we use \"any\" with uncountable nouns."
+        "solution": "In a neutral question, we usually use any. Juice is uncountable, so many and a few do not fit."
       },
       {
         "id": 2,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 5 – Global Success",
+        "bookTitle": "Grade 5 English • Global Success",
         "type": "input",
-        "tag": "Tiếng Anh 5 • A few / A little",
+        "tag": "English 5 • Fill in the blank",
         "prompt": "Fill in \"a few\" or \"a little\": \"We only have ______ time left before the contest starts.\"",
         "illustration": "⏳ ⏱️ ✍️",
         "correct": "a little",
-        "hint": "Ở đây danh từ chỉ khoảng thời gian hay số lần?",
+        "hint": "Does time mean a number of occasions or an amount of time here?",
         "skillTag": "eng-g5-quantifiers",
-        "solution": "\"Time\" is an uncountable noun -> use \"a little time\"."
+        "solution": "Time means an amount here. Say “a little time”."
       },
       {
         "id": 3,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 5 – Global Success",
+        "bookTitle": "Grade 5 English • Global Success",
         "type": "match",
-        "tag": "Tiếng Anh 5 • Cách dùng lượng từ",
+        "tag": "English 5 • Matching",
         "prompt": "Match quantifier with its appropriate usage:",
         "illustration": "🧩 🍎 🥛",
         "pairs": [
           {
             "id": "p1",
             "left": "Some",
-            "right": "Câu khẳng định & lời mời lịch sự"
+            "right": "Positive statements and offers"
           },
           {
             "id": "p2",
             "left": "Any",
-            "right": "Câu phủ định và câu hỏi nghi vấn"
+            "right": "Most questions and negative sentences"
           },
           {
             "id": "p3",
             "left": "A few",
-            "right": "Số lượng nhỏ danh từ đếm được"
+            "right": "A small number of things you can count"
           },
           {
             "id": "p4",
             "left": "A little",
-            "right": "Lượng nhỏ danh từ không đếm được"
+            "right": "A small amount of something you measure"
           }
         ],
-        "hint": "Tách nhóm theo loại câu và khả năng đếm của danh từ.",
+        "hint": "Check the type of sentence and whether the noun is countable.",
         "skillTag": "eng-g5-quantifiers",
-        "solution": "Phân biệt danh từ đếm được và không đếm được khi dùng lượng từ."
+        "solution": "Some is common in offers and positive statements. Any is common in questions and negatives. A few goes with things you count and a little with things you measure."
       },
       {
         "id": 4,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 5 – Global Success",
+        "bookTitle": "Grade 5 English • Global Success",
         "type": "true_false",
-        "tag": "Tiếng Anh 5 • True / False",
+        "tag": "English 5 • True or false",
         "prompt": "We can use \"a lot of\" with both countable and uncountable nouns in English.",
         "illustration": "📚 💧 💡",
         "options": [
           {
             "id": "T",
-            "text": "TRUE (Đúng)"
+            "text": "True"
           },
           {
             "id": "F",
-            "text": "FALSE (Sai)"
+            "text": "False"
           }
         ],
         "correct": "T",
-        "hint": "Thử với một danh từ chỉ đồ vật và một danh từ chỉ chất lỏng.",
+        "hint": "Try using the phrase with books and then with water.",
         "skillTag": "eng-g5-quantifiers",
-        "solution": "E.g., \"a lot of books\" (countable) and \"a lot of water\" (uncountable)."
+        "solution": "We can say both “a lot of books” and “a lot of water”."
       }
     ],
     "eng-g5-u3": [
       {
         "id": 1,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 5 – Global Success",
+        "bookTitle": "Grade 5 English • Global Success",
         "type": "choice",
-        "tag": "Tiếng Anh 5 • Future Simple",
+        "tag": "English 5 • Multiple choice",
         "prompt": "Next summer holiday, our family ______ Da Nang beach for a vacation.",
         "illustration": "🏖️ ✈️ ☀️",
         "options": [
@@ -1529,28 +1548,28 @@
           }
         ],
         "correct": "A",
-        "hint": "Tìm cụm từ chỉ thời gian để chọn thì.",
+        "hint": "Look at the time phrase. Has the holiday happened yet?",
         "skillTag": "eng-g5-three-tenses",
-        "solution": "\"Next summer holiday\" indicates a future plan/prediction -> Future Simple: will + verb."
+        "solution": "Next summer is in the future. Use will and the base verb visit."
       },
       {
         "id": 2,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 5 – Global Success",
+        "bookTitle": "Grade 5 English • Global Success",
         "type": "input",
-        "tag": "Tiếng Anh 5 • Past Simple irregular",
+        "tag": "English 5 • Fill in the blank",
         "prompt": "Complete with the past form: \"Two days ago, Minh ______ (buy) a wonderful science book.\"",
         "illustration": "📚 💵 ✍️",
         "correct": "bought",
-        "hint": "Chú ý mốc thời gian và tra lại trong trí nhớ bảng động từ bất quy tắc.",
+        "hint": "The time phrase points to the past. This verb has an irregular past form.",
         "skillTag": "eng-g5-three-tenses",
-        "solution": "Irregular verb: buy -> bought -> bought."
+        "solution": "Two days ago tells us to use the past simple. The past form of buy is bought."
       },
       {
         "id": 3,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 5 – Global Success",
+        "bookTitle": "Grade 5 English • Global Success",
         "type": "match",
-        "tag": "Tiếng Anh 5 • Cấu trúc các thì",
-        "prompt": "Match tense with its basic structure:",
+        "tag": "English 5 • Matching",
+        "prompt": "Match each tense to its basic form.",
         "illustration": "🧩 ⏳ 📅",
         "pairs": [
           {
@@ -1569,39 +1588,39 @@
             "right": "S + will + V(bare)"
           }
         ],
-        "hint": "Đối chiếu dấu hiệu của từng thì với dạng động từ chính.",
+        "hint": "Find the time of each action and look at the form of the verb.",
         "skillTag": "eng-g5-three-tenses",
-        "solution": "Hiện tại đơn dùng động từ nguyên mẫu hoặc thêm s/es, quá khứ đơn dùng dạng quá khứ, tương lai đơn dùng will và động từ nguyên mẫu."
+        "solution": "The present simple uses the base verb or adds -s. The past simple uses a past form. The future simple uses will and a base verb."
       },
       {
         "id": 4,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 5 – Global Success",
+        "bookTitle": "Grade 5 English • Global Success",
         "type": "true_false",
-        "tag": "Tiếng Anh 5 • True / False",
+        "tag": "English 5 • True or false",
         "prompt": "\"Yesterday\", \"last weekend\", and \"in 2022\" are typical time adverbs for the Past Simple tense.",
         "illustration": "📅 🕰️ 💡",
         "options": [
           {
             "id": "T",
-            "text": "TRUE (Đúng)"
+            "text": "True"
           },
           {
             "id": "F",
-            "text": "FALSE (Sai)"
+            "text": "False"
           }
         ],
         "correct": "T",
-        "hint": "Đặt các mốc thời gian lên trục quá khứ, hiện tại, tương lai.",
+        "hint": "Place each time phrase on a timeline.",
         "skillTag": "eng-g5-three-tenses",
-        "solution": "They all describe specific points of completed time in the past."
+        "solution": "Each phrase points to a finished time in the past."
       }
     ],
     "eng-g5-u4": [
       {
         "id": 1,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 5 – Global Success",
+        "bookTitle": "Grade 5 English • Global Success",
         "type": "choice",
-        "tag": "Tiếng Anh 5 • Superlative Adjectives",
+        "tag": "English 5 • Multiple choice",
         "prompt": "Mount Everest is the ______ mountain peak on Earth.",
         "illustration": "🏔️ 🧗 💡",
         "options": [
@@ -1623,27 +1642,27 @@
           }
         ],
         "correct": "A",
-        "hint": "Đang so sánh với một đối tượng hay cả một nhóm?",
+        "hint": "Does the sentence compare two peaks or one peak with all the others?",
         "skillTag": "eng-g5-superlatives",
-        "solution": "Short adjective \"high\" takes \"-est\" with \"the\": the highest."
+        "solution": "The comparison includes all peaks. Add -est to high to get highest."
       },
       {
         "id": 2,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 5 – Global Success",
+        "bookTitle": "Grade 5 English • Global Success",
         "type": "input",
-        "tag": "Tiếng Anh 5 • So sánh nhất",
+        "tag": "English 5 • Fill in the blank",
         "prompt": "Fill in the superlative: \"Russia is the ______ (large) country in the world by total land area.\"",
         "illustration": "🗺️ 🇷🇺 ✍️",
         "correct": "largest",
-        "hint": "Chú ý chữ cái cuối của tính từ trước khi thêm đuôi.",
+        "hint": "Check the last letter before adding the superlative ending.",
         "skillTag": "eng-g5-superlatives",
-        "solution": "Large ends in -e, so we add -st: largest."
+        "solution": "Large already ends in e. Add -st to make largest."
       },
       {
         "id": 3,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 5 – Global Success",
+        "bookTitle": "Grade 5 English • Global Success",
         "type": "match",
-        "tag": "Tiếng Anh 5 • Ghép so sánh nhất bất quy tắc",
+        "tag": "English 5 • Matching",
         "prompt": "Match adjective with its superlative form:",
         "illustration": "🧩 🥇 🏆",
         "pairs": [
@@ -1668,39 +1687,39 @@
             "right": "the most expensive"
           }
         ],
-        "hint": "Tách các tính từ bất quy tắc khỏi nhóm thêm đuôi.",
+        "hint": "Find the irregular forms first, then check the spelling of the other words.",
         "skillTag": "eng-g5-superlatives",
-        "solution": "Irregular superlatives: good -> the best; bad -> the worst."
+        "solution": "Good becomes best and bad becomes worst. Happy changes y to i. Expensive uses most."
       },
       {
         "id": 4,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 5 – Global Success",
+        "bookTitle": "Grade 5 English • Global Success",
         "type": "true_false",
-        "tag": "Tiếng Anh 5 • True / False",
-        "prompt": "We always use the definite article \"the\" before superlative adjectives in sentences.",
+        "tag": "English 5 • True or false",
+        "prompt": "We usually use “the” before a superlative adjective followed by a noun.",
         "illustration": "👑 🌟 💡",
         "options": [
           {
             "id": "T",
-            "text": "TRUE (Đúng)"
+            "text": "True"
           },
           {
             "id": "F",
-            "text": "FALSE (Sai)"
+            "text": "False"
           }
         ],
         "correct": "T",
-        "hint": "Thử đặt một câu xếp hạng một vật trong một nhóm.",
+        "hint": "Look at the word just before the superlative in a phrase like “the tallest tree”.",
         "skillTag": "eng-g5-superlatives",
-        "solution": "E.g., the tallest boy, the most interesting story."
+        "solution": "A superlative before a noun usually takes the definite article, as in “the tallest tree”."
       }
     ],
     "eng-g5-u5": [
       {
         "id": 1,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 5 – Global Success",
+        "bookTitle": "Grade 5 English • Global Success",
         "type": "choice",
-        "tag": "Tiếng Anh 5 • Prepositions of Time",
+        "tag": "English 5 • Multiple choice",
         "prompt": "The new school year in Vietnam always starts ______ September.",
         "illustration": "🎒 📅 🏫",
         "options": [
@@ -1722,28 +1741,28 @@
           }
         ],
         "correct": "A",
-        "hint": "Xác định từ sau chỗ trống chỉ giờ, ngày hay tháng.",
+        "hint": "Is the word after the gap a month, a day or a time of day?",
         "skillTag": "eng-g5-conditionals-prepositions",
-        "solution": "We use preposition \"in\" with months: in September, in October."
+        "solution": "September is a month. Use in before the name of a month."
       },
       {
         "id": 2,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 5 – Global Success",
+        "bookTitle": "Grade 5 English • Global Success",
         "type": "input",
-        "tag": "Tiếng Anh 5 • Conditional Type 1",
+        "tag": "English 5 • Fill in the blank",
         "prompt": "Complete the First Conditional: \"If it rains heavily tomorrow, we ______ (stay) at home.\"",
         "illustration": "🌧️ 🏠 ✍️",
         "correct": "will stay",
-        "hint": "Phân biệt mệnh đề nêu điều kiện và mệnh đề nêu kết quả.",
+        "hint": "Find the condition and the result. Which part needs a future verb?",
         "skillTag": "eng-g5-conditionals-prepositions",
-        "solution": "First Conditional: If + Present Simple (it rains), S + will + V (will stay)."
+        "solution": "The if clause uses the present simple. The result uses will and the base verb stay."
       },
       {
         "id": 3,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 5 – Global Success",
+        "bookTitle": "Grade 5 English • Global Success",
         "type": "match",
-        "tag": "Tiếng Anh 5 • Giới từ chỉ thời gian",
-        "prompt": "Match preposition with appropriate time expressions:",
+        "tag": "English 5 • Matching",
+        "prompt": "Match each preposition to the correct time expressions.",
         "illustration": "🧩 ⏰ 🗓️",
         "pairs": [
           {
@@ -1767,31 +1786,31 @@
             "right": "8:00 AM to 11:30 AM"
           }
         ],
-        "hint": "Chia các mốc thành giờ, ngày, tháng và khoảng thời gian.",
+        "hint": "Group the expressions by time, day, month or length of time.",
         "skillTag": "eng-g5-conditionals-prepositions",
-        "solution": "at: giờ/thời điểm; on: thứ/ngày cụ thể; in: tháng/mùa/năm."
+        "solution": "Use at for clock times, on for dates and in for months or years. From and to mark a time span."
       },
       {
         "id": 4,
-        "bookTitle": "Bồi dưỡng HSG Tiếng Anh 5 – Global Success",
+        "bookTitle": "Grade 5 English • Global Success",
         "type": "true_false",
-        "tag": "Tiếng Anh 5 • True / False",
+        "tag": "English 5 • True or false",
         "prompt": "In First Conditional sentences, we describe real and possible future situations.",
         "illustration": "🔮 💡 ✨",
         "options": [
           {
             "id": "T",
-            "text": "TRUE (Đúng)"
+            "text": "True"
           },
           {
             "id": "F",
-            "text": "FALSE (Sai)"
+            "text": "False"
           }
         ],
         "correct": "T",
-        "hint": "Xem điều kiện được nêu có khả năng xảy ra trên thực tế không.",
+        "hint": "Think about whether the condition could really happen.",
         "skillTag": "eng-g5-conditionals-prepositions",
-        "solution": "Type 1 conditionals talk about realistic possibilities: If it rains, I will take an umbrella."
+        "solution": "The first conditional describes a possible situation and its likely result."
       }
     ]
   },

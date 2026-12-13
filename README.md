@@ -58,9 +58,10 @@ FUNLEARN/
 
 ## 3. Bản dành cho học sinh
 
-Bản FL-20261213.1 sử dụng `index.html`. Đường dẫn cũ `prototype_math_and_learn.html` chuyển đến đây. Hai tệp cũ `app.js` và `style.css` không được tải. Bản học sinh không mở cổng phụ huynh, nhập đề, đặt lại dữ liệu hoặc báo cáo nâng cao.
+Bản FL-20261213.3 sử dụng `index.html`. Đường dẫn cũ `prototype_math_and_learn.html` chuyển đến đây. Hai tệp cũ `app.js` và `style.css` không được tải. Bản học sinh không mở cổng phụ huynh, nhập đề, đặt lại dữ liệu hoặc báo cáo nâng cao.
 
-- Mỗi bài giữ lượt gần nhất trong trình duyệt. Đổi khối khi đang học sẽ lưu bài cũ và mở danh sách luyện tập khối mới. Mở lại bài dở để tiếp tục.
+- Mỗi bài giữ lượt gần nhất trong trình duyệt. Đổi khối trong phòng bài tập hoặc phần ghi nhớ sẽ tìm bài cùng môn theo `topicId` và `relatedTopics`. Nếu có nhiều bài phù hợp, ưu tiên lượt dở gần nhất. Khi không có bài phù hợp, trang mở danh sách của đúng môn. Nếu tải lỗi, giữ lớp hiện tại để em thử lại.
+- Phần bài tập Tiếng Anh dùng tiếng Anh từ đề bài đến phản hồi và lời giải. Thanh điều hướng chung dùng tiếng Việt.
 - Đúng ngay lần đầu nhận 10 sao, đúng sau khi thử lại nhận 5 sao, xem lời giải sau ba lần sai nhận 0 sao. Dữ liệu trống hoặc sai định dạng không tính lượt.
 - Luyện lại sau khi hoàn thành bắt đầu lượt mới từ 0 sao. Tổng tích lũy và huy hiệu vẫn giữ. Tiến trình hiển thị theo từng bài của khối đang chọn. Đổi tên hiển thị không tạo hồ sơ mới.
 - Dữ liệu chỉ có trên cùng trình duyệt, thiết bị và địa chỉ trang. Không có đồng bộ tài khoản. Nên dùng một thẻ trình duyệt cho mỗi phiên.
@@ -81,7 +82,7 @@ node verify_subjects.js
 1. Kiểm tra khối, môn, tiêu đề, thẻ ghi nhớ và mục tiêu từng câu. Học liệu chỉ lấy từ `questionBank[lesson.id]`. Mỗi câu dùng đúng `skillTag` của bài.
 2. Tự giải từng câu, kiểm tra phương án, cặp ghép, đơn vị và lời giải. Ví dụ minh họa dùng dữ kiện khác. Trường `hint` hướng dẫn phương pháp, `solution` giải thích kết quả. Đặt `caseSensitive` khi mục tiêu là viết hoa.
 3. Tăng `version` của tệp khối nếu thay đổi thứ tự, đáp án hoặc nội dung làm mất tính tương thích của lượt đang lưu. Khi đó cần bắt đầu lại các bài của khối, tổng sao vẫn giữ.
-4. Chạy cả ba lệnh kiểm tra. Kiểm tra tự động bắt lỗi cấu trúc và một số trường hợp lộ đáp án. Người biên tập vẫn cần duyệt ngữ nghĩa.
+4. Chạy các lệnh kiểm tra, gồm cả `node tests/layout.cjs` cho bố cục trên bốn kích thước màn hình. Kiểm tra tự động bắt lỗi cấu trúc và một số trường hợp lộ đáp án. Người biên tập vẫn cần duyệt ngữ nghĩa.
 
 ---
 

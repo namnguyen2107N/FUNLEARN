@@ -3,6 +3,7 @@
     "start": "node preview.cjs",
     "test": "node check_lessons.js && node verify_subjects.js",
     "test:browser": "node tests/browser.cjs",
+    "test:layout": "node tests/layout.cjs",
     "build:css": "node build_css.js"
   },
   "devDependencies": {
