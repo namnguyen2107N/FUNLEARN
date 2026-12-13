@@ -100,6 +100,8 @@ async function main() {
     }
     await page.reload();
     await login(3, '  Nguyễn   Minh Anh  ');
+    assert.equal(await page.innerText('#screen-home footer'), 'FUNLEARN - Học vui mỗi ngày');
+    assert.equal(await page.innerText('[data-action="logout"]'), 'Đăng xuất');
     console.log('Start, name validation and zero stars on legacy login passed.');
     await click('[data-subject=toan]');
     assert.deepEqual(await available('subpage-lessons-list'), [first]);

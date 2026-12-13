@@ -60,7 +60,7 @@ FUNLEARN/
 
 Bản FL-20261213.5 sử dụng `index.html`. Đường dẫn cũ `prototype_math_and_learn.html` chuyển đến đây. Hai tệp cũ `app.js` và `style.css` không được tải. Bản học sinh không mở cổng phụ huynh, nhập đề, đặt lại dữ liệu hoặc báo cáo nâng cao.
 
-- Mỗi lần mở hoặc tải lại trang, học sinh nhập họ và tên ở trang Start, chọn khối và bắt đầu với 0 sao. Nút Đổi người học đưa về Start. Chỉ trả lời đúng mới cộng sao. Mở lại bài dở giữ các câu đã làm nhưng không cộng lại sao.
+- Mỗi lần mở hoặc tải lại trang, học sinh nhập họ và tên ở trang Start, chọn khối và bắt đầu với 0 sao. Nút Đăng xuất đưa về Start. Chỉ trả lời đúng mới cộng sao. Mở lại bài dở giữ các câu đã làm nhưng không cộng lại sao.
 - Tiến trình lưu theo họ tên trong trình duyệt bằng khóa SHA-256 trên HTTPS hoặc localhost. Hai học sinh nhập cùng họ tên sẽ dùng chung tiến trình trên cùng trình duyệt. Đây không phải cơ chế xác thực. Bản cũ có họ tên trùng sẽ được đọc khi chưa có hồ sơ mới. Dữ liệu cũ không có tên vẫn được giữ riêng.
 - Mỗi môn ở từng khối mở từ bài đầu tiên. Hoàn thành câu cuối và xác nhận kết thúc bài để mở thêm đúng một bài. Luyện lại không khóa các bài đã mở. Luyện tập gợi ý bài chưa hoàn thành đầu tiên. Khi đã hoàn thành cả môn, em có thể ôn lại từ đầu.
 - Chỉ các bài hoàn thành liên tiếp từ đầu được tính vào thứ tự mở khóa. Bài từng làm vượt thứ tự cần hoàn thành lại khi đến lượt.
