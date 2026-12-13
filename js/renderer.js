@@ -11,7 +11,8 @@
  * ========================================================
  */
 
-import { getBadgesStatus, getSkillsAnalysis } from './store.js';
+import { inputFormat } from './quizEngine.js';
+import { getBadgesStatus, getLessonProgress } from './store.js';
 
 const SCREENS = [
   'screen-start',
@@ -363,7 +364,7 @@ export function renderCurriculumStatus(message = '', retry = false) {
  * Open and render the Step 1 Theory / Summary Card Modal
  * @param {object} lessonInfo
  */
-export function renderSummaryModal(lessonInfo, reviewing = false) {
+export function renderSummaryModal(lessonInfo, reviewing = false, run = null) {
   const modal = document.getElementById('modal-summary');
   if (!modal || !lessonInfo) return;
 
@@ -420,6 +421,11 @@ export function renderSummaryModal(lessonInfo, reviewing = false) {
   const practiceCta = practiceButton.querySelector('span');
   practiceButton.dataset.action = reviewing ? 'resume-quiz' : 'start-quiz-from-summary';
   practiceCta.textContent = reviewing ? 'TIẾP TỤC LÀM BÀI' : 'BẮT ĐẦU LUYỆN TẬP NGAY';
+  if (run) {
+    practiceCta.textContent = run.isFinished
+      ? 'LUYỆN LẠI • LƯỢT MỚI TỪ 0 SAO'
+      : `TIẾP TỤC • CÂU ${run.currentIndex + 1}/${run.rewards.length}`;
+  }
   if (!modal.open) modal.showModal();
 }
 
@@ -434,7 +440,7 @@ export function closeSummaryModal() {
  * Render Lesson Completion Celebration Modal
  * @param {object} param0
  */
-export function renderCompletionModal({ starsEarned, totalQuestions, correctCount }) {
+export function renderCompletionModal({ starsEarned, totalQuestions, correctCount }, restoring = false) {
   const modal = document.getElementById('modal-completion');
   if (!modal) return;
 
@@ -457,7 +463,7 @@ export function renderCompletionModal({ starsEarned, totalQuestions, correctCoun
   if (!modal.open) modal.showModal();
 
   // Shoot confetti celebration
-  launchConfetti();
+  if (!restoring) launchConfetti();
 }
 
 /**
@@ -570,7 +576,8 @@ export function renderSubjectDetail(state, gradeData) {
   const fragment = document.createDocumentFragment();
 
   (sub.lessons || []).forEach(les => {
-    const isCompleted = state.completedLessons.includes(les.id);
+    const run = getLessonProgress(gradeData, les.id);
+    const isCompleted = run ? run.isFinished : state.completedLessons.includes(les.id);
     const card = document.createElement('div');
 
     if (isCompleted) {
@@ -619,7 +626,7 @@ export function renderSubjectDetail(state, gradeData) {
       startBtn.dataset.lessonId = les.id;
 
       const spanText = document.createElement('span');
-      spanText.textContent = 'BẮT ĐẦU';
+      spanText.textContent = run ? 'TIẾP TỤC' : 'BẮT ĐẦU';
       const spanArrow = document.createElement('span');
       spanArrow.textContent = '➔';
       startBtn.append(spanText, spanArrow);
@@ -714,7 +721,8 @@ export function renderPracticeHub(state, gradeData) {
 
     const startBtn = document.createElement('button');
     startBtn.className = `w-full py-2.5 ${item.btnColor} text-slate-900 font-black text-xs rounded-xl clay-btn`;
-    startBtn.textContent = 'Bắt Đầu ➔';
+    const run = getLessonProgress(gradeData, item.sub.id);
+    startBtn.textContent = run ? (run.isFinished ? 'Luyện lại ⟳' : 'Tiếp tục ➔') : 'Bắt đầu ➔';
     startBtn.dataset.action = 'start-lesson';
     startBtn.dataset.lessonId = item.sub.id;
 
@@ -725,76 +733,43 @@ export function renderPracticeHub(state, gradeData) {
   container.appendChild(fragment);
 }
 
-/**
- * Render skills/analytics screen with distinct "Luyện lại" button for each skill
- * @param {object} state
- * @param {object} gradeData
- */
 export function renderSkills(state, gradeData) {
-  const analysis = getSkillsAnalysis(state.studentGrade, gradeData);
+  document.getElementById('progress-title').textContent = `Tiến trình lớp ${state.studentGrade}`;
+  const list = document.getElementById('lesson-progress');
+  list.replaceChildren();
+  if (!gradeData) return;
 
-  const masteredList = document.getElementById('skills-mastered-list');
-  const needsReviewList = document.getElementById('skills-review-list');
-
-  if (masteredList) {
-    masteredList.replaceChildren();
-    const frag = document.createDocumentFragment();
-    analysis.mastered.forEach(item => {
-      const li = document.createElement('li');
-      li.className = 'flex items-center gap-3 bg-white p-4 rounded-2xl border border-emerald-200 shadow-2xs';
-      const check = document.createElement('span');
-      check.className = 'text-emerald-600 font-black text-xl shrink-0';
-      check.textContent = '✓';
-      const text = document.createElement('span');
-      text.className = 'flex-1 text-sm sm:text-base';
-      text.textContent = `${item.subject}: ${item.title}`;
-      li.append(check, text);
-      frag.appendChild(li);
-    });
-    masteredList.appendChild(frag);
-  }
-
-  if (needsReviewList) {
-    needsReviewList.replaceChildren();
-    const frag = document.createDocumentFragment();
-    analysis.needsReview.forEach(item => {
-      const li = document.createElement('li');
-      li.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-amber-200 shadow-2xs';
-
-      const left = document.createElement('div');
-      left.className = 'flex items-start gap-3';
-      const warn = document.createElement('span');
-      warn.className = 'text-amber-600 font-black text-xl shrink-0 mt-0.5';
-      warn.textContent = '!';
-
+  for (const subject of Object.values(gradeData.subjects)) {
+    const heading = document.createElement('h4');
+    heading.className = 'text-xl font-black text-slate-800';
+    heading.textContent = `${subject.icon} ${subject.title}`;
+    list.appendChild(heading);
+    for (const lesson of subject.lessons) {
+      const run = getLessonProgress(gradeData, lesson.id);
+      const row = document.createElement('div');
+      row.className = 'progress-row';
       const info = document.createElement('div');
-      info.className = 'space-y-0.5';
-      const text = document.createElement('span');
-      text.className = 'font-bold text-slate-800 text-sm sm:text-base block';
-      text.textContent = `${item.subject}: ${item.title}`;
-      info.appendChild(text);
-
-      if (item.accuracy !== null) {
-        const accSpan = document.createElement('span');
-        accSpan.className = 'text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md inline-block border border-amber-200';
-        accSpan.textContent = `Độ chính xác hiện tại: ${item.accuracy}% (${item.attempts} lần thử)`;
-        info.appendChild(accSpan);
+      const title = document.createElement('strong');
+      title.textContent = lesson.title;
+      const details = document.createElement('p');
+      details.textContent = 'Chưa có dữ liệu';
+      if (run) {
+        const answered = run.rewards.filter(value => value !== null).length;
+        const attempted = answered + Number(run.rewards[run.currentIndex] === null && run.attempts > 0);
+        const correct = run.rewards.filter(value => value > 0).length;
+        if (attempted) {
+          details.textContent = `Đã làm ${attempted}/${run.rewards.length} câu • Đúng ${correct} • Chưa hoàn thành ${run.rewards.length - answered}`;
+        }
       }
-
-      left.append(warn, info);
-
-      // Distinct Retry Button for EACH Skill
-      const retryBtn = document.createElement('button');
-      retryBtn.className = 'px-3.5 py-2 bg-[#62C9F3] hover:bg-[#4ebfe8] text-slate-900 font-black rounded-xl clay-btn text-xs shrink-0 self-end sm:self-center shadow-xs';
-      retryBtn.textContent = 'LUYỆN LẠI ➔';
-      retryBtn.dataset.action = 'review-skill';
-      retryBtn.dataset.skillTag = item.skillTag || '';
-      retryBtn.dataset.lessonId = item.lessonId || '';
-
-      li.append(left, retryBtn);
-      frag.appendChild(li);
-    });
-    needsReviewList.appendChild(frag);
+      info.append(title, details);
+      const button = document.createElement('button');
+      button.className = 'clay-btn';
+      button.dataset.action = 'start-lesson';
+      button.dataset.lessonId = lesson.id;
+      button.textContent = run ? (run.isFinished ? 'Luyện lại' : 'Tiếp tục') : 'Bắt đầu';
+      row.append(info, button);
+      list.appendChild(row);
+    }
   }
 }
 
@@ -918,7 +893,7 @@ export function renderQuestionStage(session) {
     hintBox.hidden = true;
     hintBox.classList.add('hidden');
     const hintText = document.getElementById('ex-hint-text');
-    if (hintText) hintText.textContent = q.hint || 'Em hãy đọc kĩ đề bài và tính toán từng bước nhé!';
+    if (hintText) hintText.textContent = '';
   }
 
   const solutionBox = document.getElementById('ex-solution-box');
@@ -991,6 +966,8 @@ export function renderQuestionStage(session) {
     });
 
     answerZone.appendChild(grid);
+    const selected = [...grid.children].find(btn => btn.dataset.id === session.selectedChoice);
+    if (selected) highlightSelectedChoice(selected);
   } else if (qType === 'input' || qType === 'fill') {
     const container = document.createElement('div');
     container.className = 'p-6 bg-slate-50 rounded-3xl border-2 border-slate-200/80 max-w-lg space-y-3';
@@ -998,12 +975,16 @@ export function renderQuestionStage(session) {
     const label = document.createElement('label');
     label.className = 'block text-xs font-black uppercase text-slate-600 tracking-wider';
     label.htmlFor = 'ex-input-field';
-    label.textContent = 'Nhập kết quả số hoặc từ của em vào ô bên dưới:';
+    const format = inputFormat(q);
+    label.textContent = format.guide;
 
     const input = document.createElement('input');
     input.type = 'text';
     input.id = 'ex-input-field';
     input.enterKeyHint = 'done';
+    input.inputMode = format.mode;
+    input.value = session.inputValue;
+    input.maxLength = 160;
     input.className = 'w-full h-16 px-6 text-2xl font-black text-center text-slate-900 bg-white border-2 border-slate-300 focus:border-[#62C9F3] focus:outline-none rounded-2xl shadow-inner';
     input.placeholder = 'Nhập câu trả lời...';
 
@@ -1014,6 +995,9 @@ export function renderQuestionStage(session) {
     renderMatchInteraction(answerZone, q, session);
   }
 
+  document.getElementById('run-stars').textContent = `Lượt này: ${session.summary().starsEarned} ⭐`;
+  const previous = session.feedback();
+  if (previous) renderFeedback(previous, session, true);
   applyA11ySettings();
 }
 
@@ -1089,6 +1073,8 @@ function renderMatchInteraction(container, q, session) {
 
     lBtn.addEventListener('click', () => {
       session.toggleMatchLeft(p.id);
+      session.save();
+      renderQuestionNotice();
       updateMatches();
     });
     leftCol.appendChild(lBtn);
@@ -1117,6 +1103,8 @@ function renderMatchInteraction(container, q, session) {
         renderQuestionNotice('Em hãy chọn một mục ở Cột A trước nhé!');
         return;
       }
+      session.save();
+      renderQuestionNotice();
       updateMatches();
     });
     rightCol.appendChild(rBtn);
@@ -1180,7 +1168,8 @@ export function renderQuestionNotice(message = '') {
  * @param {object} result
  * @param {object} session
  */
-export function renderFeedback(result, session) {
+export function renderFeedback(result, session, restoring = false) {
+  document.getElementById('run-stars').textContent = `Lượt này: ${session.summary().starsEarned} ⭐`;
   renderQuestionNotice();
   const card = document.getElementById('ex-question-card');
   const feedbackBox = document.getElementById('ex-feedback-box');
@@ -1231,11 +1220,11 @@ export function renderFeedback(result, session) {
     setMascotMood('happy');
 
     // Flying Star reward animation
-    animateFlyingStar(feedbackBox);
+    if (!restoring) animateFlyingStar(feedbackBox);
 
   } else {
     // INCORRECT ANSWER (3-TIER GUIDANCE)
-    if (card) {
+    if (card && !restoring) {
       card.classList.add('shake-effect');
       setTimeout(() => card.classList.remove('shake-effect'), 500);
     }
@@ -1245,6 +1234,7 @@ export function renderFeedback(result, session) {
     feedbackBox.replaceChildren();
 
     const tier = result.tier || result.attempts || 1;
+    statusBadge.textContent = `Đã thử ${tier} lần`;
     if (result.wrongChoice) {
       const wrongBtn = document.querySelector(`.option-item[data-id="${CSS.escape(result.wrongChoice)}"]`);
       if (wrongBtn) {
@@ -1274,7 +1264,7 @@ export function renderFeedback(result, session) {
 
       // Soft-shake match grid if matching error
       const matchGrid = document.getElementById('match-grid-container');
-      if (matchGrid) {
+      if (matchGrid && !restoring) {
         matchGrid.classList.add('soft-shake');
         setTimeout(() => matchGrid.classList.remove('soft-shake'), 400);
       }
@@ -1293,6 +1283,7 @@ export function renderFeedback(result, session) {
       feedbackBox.append(icon, info);
 
       if (hintBox) {
+        document.getElementById('ex-hint-text').textContent = result.hint;
         hintBox.hidden = false;
         hintBox.classList.remove('hidden');
       }
@@ -1316,7 +1307,7 @@ export function renderFeedback(result, session) {
       if (solutionBox && solutionText) {
         solutionBox.hidden = false;
         solutionBox.classList.remove('hidden');
-        solutionText.textContent = `Đáp án: ${result.correctAnswer}\nHướng dẫn: ${result.hint}`;
+        solutionText.textContent = `Đáp án: ${result.correctAnswer}\nHướng dẫn: ${result.solution}`;
       }
 
       // Unlock Next Question Button so child is NOT trapped!
@@ -1341,7 +1332,12 @@ export function renderFeedback(result, session) {
     document.querySelectorAll('#ex-answer-zone button, #ex-input-field').forEach(el => {
       el.disabled = true;
     });
-    btnNext?.focus({ preventScroll: true });
+    hintBox.hidden = true;
+    if (!restoring) btnNext?.focus({ preventScroll: true });
+  }
+  if (!restoring) {
+    const visibleFeedback = result.solution ? solutionBox : (result.hint ? hintBox : feedbackBox);
+    visibleFeedback.scrollIntoView({ block: 'nearest' });
   }
 }
 /**
@@ -1360,225 +1356,4 @@ export function highlightSelectedChoice(btn) {
   btn.setAttribute('aria-pressed', 'true');
   const dot = btn.querySelector('.indicator-dot');
   if (dot) dot.textContent = '●';
-}
-
-/**
- * ========================================================
- * PARENT & TEACHER PORTAL & ADULT GATE RENDERERS
- * ========================================================
- */
-
-/**
- * Render Parental Math Challenge Gate Modal
- * @param {object} challenge { prompt: string }
- */
-export function renderParentalGate(challenge) {
-  const modal = document.getElementById('modal-parental-gate');
-  const promptEl = document.getElementById('gate-math-prompt');
-  const inputEl = document.getElementById('gate-answer-input');
-  const errorEl = document.getElementById('gate-error-message');
-
-  if (!modal) return;
-
-  if (promptEl) promptEl.textContent = challenge.prompt;
-  if (inputEl) {
-    inputEl.value = '';
-  }
-  if (errorEl) {
-    errorEl.textContent = '';
-    errorEl.classList.add('hidden');
-  }
-
-  if (!modal.open) modal.showModal();
-}
-
-/**
- * Close Parental Math Challenge Gate Modal
- */
-export function closeParentalGate() {
-  document.getElementById('modal-parental-gate')?.close();
-}
-
-/**
- * Display error message in Parental Gate
- * @param {string} msg
- */
-export function showParentalGateError(msg) {
-  const errorEl = document.getElementById('gate-error-message');
-  if (errorEl) {
-    errorEl.textContent = msg;
-    errorEl.classList.remove('hidden');
-  }
-}
-
-/**
- * Render Parent & Teacher Portal Modal & Printable Report
- * @param {object} reportData
- * @param {number} activeGrade
- */
-export function renderReportGrade(activeGrade) {
-  document.querySelectorAll('.report-grade-btn').forEach(btn => {
-    const g = Number(btn.dataset.grade);
-    btn.setAttribute('aria-pressed', String(g === activeGrade));
-    if (g === activeGrade) {
-      btn.className = 'report-grade-btn px-3 py-1.5 rounded-xl font-black text-xs transition bg-[#FFC85A] text-slate-900 shadow-2xs';
-    } else {
-      btn.className = 'report-grade-btn px-3 py-1.5 rounded-xl font-bold text-xs transition bg-white text-slate-600 hover:text-slate-900 border border-slate-200';
-    }
-  });
-}
-
-export function renderParentPortal(reportData, activeGrade) {
-  document.getElementById('report-legacy-note').hidden = !reportData.hasLegacyHistory;
-  // 2. Report Meta Info
-  const metaEl = document.getElementById('report-meta-info');
-  if (metaEl) {
-    const studentLabel = reportData.studentName
-      ? `${reportData.studentName} (Khối Lớp ${activeGrade})`
-      : `Khối Lớp ${activeGrade}`;
-    metaEl.textContent = `Học sinh: ${studentLabel} • Ngày lập: ${reportData.reportDate}`;
-  }
-
-  const statusEl = document.getElementById('report-overall-status');
-  if (statusEl) {
-    const isGood = reportData.overallRate >= 60 || reportData.totalAnswered >= 10;
-    statusEl.textContent = reportData.totalAnswered === 0 ? 'Chưa có lượt trả lời' : (isGood ? '✓ Đang học tập tích cực' : '🌱 Cần rèn luyện thêm');
-    statusEl.className = isGood 
-      ? 'inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 font-black text-xs border border-emerald-300'
-      : 'inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-black text-xs border border-amber-300';
-  }
-
-  // 3. 4 KPI Summary Cards
-  const kpiBox = document.getElementById('report-kpi-container');
-  if (kpiBox) {
-    kpiBox.replaceChildren();
-
-    const kpiItems = [
-      { label: 'Số lượt trả lời', val: `${reportData.totalAnswered} lượt`, icon: '📝', bg: 'bg-sky-50', border: 'border-sky-200', text: 'text-sky-950' },
-      { label: 'Tỷ lệ đúng lần đầu', val: `${reportData.firstTryRate}%`, icon: '🎯', bg: 'bg-emerald-50', border: 'border-emerald-200', text: 'text-emerald-950' },
-      { label: 'Sao của khối', val: `${reportData.stars} ⭐`, icon: '⭐', bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-950' },
-      { label: 'Chuỗi ngày học', val: `${reportData.streakDays} ngày`, icon: '🔥', bg: 'bg-rose-50', border: 'border-rose-200', text: 'text-rose-950' }
-    ];
-
-    const frag = document.createDocumentFragment();
-    kpiItems.forEach(item => {
-      const card = document.createElement('div');
-      card.className = `p-4 rounded-2xl ${item.bg} border ${item.border} text-center space-y-1`;
-      card.innerHTML = `
-        <span class="text-2xl block">${item.icon}</span>
-        <span class="text-xs font-bold text-slate-500 block">${item.label}</span>
-        <span class="text-xl font-black ${item.text} block">${item.val}</span>
-      `;
-      frag.appendChild(card);
-    });
-    kpiBox.appendChild(frag);
-  }
-
-  // 4. Subjects Table
-  const tableBody = document.getElementById('report-subjects-table-body');
-  if (tableBody) {
-    tableBody.replaceChildren();
-    const subList = [
-      { key: 'toan', name: 'Toán Học 3' },
-      { key: 'tieng-viet', name: 'Tiếng Việt 3' },
-      { key: 'tieng-anh', name: 'Tiếng Anh 3' }
-    ];
-
-    const frag = document.createDocumentFragment();
-    subList.forEach(s => {
-      const subData = (reportData.bySubject && reportData.bySubject[s.key]) || { total: 0, correct: 0, rate: 0 };
-      const tr = document.createElement('tr');
-      tr.className = 'hover:bg-slate-50/50';
-
-      let comment = 'Chưa làm bài tập';
-      if (subData.total > 0) {
-        if (subData.rate >= 80) comment = 'Nắm vững kiến thức, phản xạ nhanh';
-        else if (subData.rate >= 50) comment = 'Đạt chuẩn cơ bản, nên ôn lại câu sai';
-        else comment = 'Cần luyện thêm với gợi ý từng bước';
-      }
-
-      tr.innerHTML = `
-        <td class="p-3 font-bold">${s.name.replace('3', String(activeGrade))}</td>
-        <td class="p-3 text-center">${subData.total}</td>
-        <td class="p-3 text-center text-emerald-700 font-bold">${subData.correct}</td>
-        <td class="p-3 text-center font-black ${subData.rate >= 70 ? 'text-emerald-700' : 'text-amber-700'}">${subData.rate}%</td>
-        <td class="p-3 text-xs text-slate-600">${comment}</td>
-      `;
-      frag.appendChild(tr);
-    });
-    tableBody.appendChild(frag);
-  }
-
-  // 5. Skills Diagnostics
-  const masteredList = document.getElementById('report-mastered-skills');
-  if (masteredList) {
-    masteredList.replaceChildren();
-    const frag = document.createDocumentFragment();
-    const list = reportData.masteredSkills || [];
-    if (list.length === 0) {
-      const li = document.createElement('li');
-      li.className = 'text-xs text-slate-400 italic font-medium';
-      li.textContent = 'Chưa có đủ dữ liệu bài tập hoàn thành xuất sắc.';
-      frag.appendChild(li);
-    } else {
-      list.forEach(item => {
-        const li = document.createElement('li');
-        li.className = 'flex items-center gap-2';
-        li.innerHTML = `<span class="text-emerald-600 font-black">✓</span> <span>${item.subject}: ${item.title}</span>`;
-        frag.appendChild(li);
-      });
-    }
-    masteredList.appendChild(frag);
-  }
-
-  const reviewList = document.getElementById('report-review-skills');
-  if (reviewList) {
-    reviewList.replaceChildren();
-    const frag = document.createDocumentFragment();
-    const list = reportData.needsReviewSkills || [];
-    if (list.length === 0) {
-      const li = document.createElement('li');
-      li.className = 'text-xs text-emerald-700 font-bold';
-      li.textContent = '🎉 Tuyệt vời! Học sinh đã nắm vững tất cả các kỹ năng đã học!';
-      frag.appendChild(li);
-    } else {
-      list.forEach(item => {
-        const li = document.createElement('li');
-        li.className = 'flex items-center gap-2';
-        li.innerHTML = `<span class="text-amber-600 font-black">!</span> <span>${item.subject}: ${item.title}</span>`;
-        frag.appendChild(li);
-      });
-    }
-    reviewList.appendChild(frag);
-  }
-
-}
-
-/**
- * Toggle Collapsible Custom JSON Panel
- * @param {boolean} forceState
- */
-export function toggleCustomJsonPanel(forceState) {
-  const panel = document.getElementById('custom-json-panel');
-  if (!panel) return;
-
-  const willShow = typeof forceState === 'boolean' ? forceState : panel.hidden;
-  panel.hidden = !willShow;
-  panel.classList.toggle('hidden', !willShow);
-}
-
-/**
- * Display Custom JSON Import Feedback
- * @param {object} result { success: boolean, message: string }
- */
-export function renderCustomJsonFeedback(result) {
-  const feedbackEl = document.getElementById('custom-json-feedback');
-  if (!feedbackEl) return;
-
-  feedbackEl.textContent = result.message;
-  if (result.success) {
-    feedbackEl.className = 'text-xs font-black text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200';
-  } else {
-    feedbackEl.className = 'text-xs font-black text-rose-700 bg-rose-50 px-3 py-1 rounded-lg border border-rose-200';
-  }
 }

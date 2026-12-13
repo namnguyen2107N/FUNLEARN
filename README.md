@@ -6,7 +6,7 @@
 [![Grade](https://img.shields.io/badge/Ti%E1%BB%83u%20H%E1%BB%8Dc-L%E1%BB%9Bp%203%20%7C%204%20%7C%205-blue)](#)
 [![Subjects](https://img.shields.io/badge/M%C3%B4n%20H%E1%BB%8Dc-To%C3%A1n%20%E2%80%A2%20Ti%E1%BA%BFng%20Vi%E1%BB%87t%20%E2%80%A2%20Ti%E1%BA%BFng%20Anh-emerald)](#)
 [![Architecture](https://img.shields.io/badge/Ki%E1%BA%BFn%20Tr%C3%BAc-Pure%20ES6%20Modules%20%2B%20Static%20JSON-orange)](#)
-[![Accessibility](https://img.shields.io/badge/Tr%E1%BB%A3%20N%C4%83ng-CAST%20UDL%203.0%20%26%20WCAG%202.2%20AAA-purple)](#)
+
 
 ---
 
@@ -24,8 +24,7 @@
      - *Sai lần 1:* Làm mờ đáp án sai, động viên nhẹ nhàng để học sinh tự chọn lại.
      - *Sai lần 2:* Mở khung **💡 Gợi ý & Định hướng phương pháp**, mascot nghiêng đầu bật đèn.
      - *Sai từ lần 3:* Mở hướng dẫn giải từng bước và tự động mở khóa nút **CÂU TIẾP THEO** để học sinh không bao giờ bị kẹt vĩnh viễn ở câu khó.
-3. **Chuẩn Trợ năng CAST UDL 3.0 & WCAG 2.2 AAA:**
-   - Touch Target tối thiểu **48px × 48px** với phản hồi xúc giác 3D Claymorphism.
+3. **Tùy chọn trợ năng:**
    - Thanh công cụ trợ năng:
      - 🔊 **Text-to-Speech (TTS):** Đọc to đề bài với giọng đọc tự nhiên (tự chuyển `vi-VN` cho Toán/Tiếng Việt và `en-US` cho Tiếng Anh).
      - 🔍 **Cỡ chữ lớn (+15%):** Hỗ trợ học sinh khiếm thị nhẹ hoặc học trên màn hình nhỏ.
@@ -42,81 +41,47 @@ FUNLEARN/
 ├── index.html                     # Khung ứng dụng SPA chuẩn ngữ nghĩa HTML5
 ├── assets/
 │   └── css/
-│       └── clay-motion.css        # Hệ thống nút 3D Claymorphism, 60fps GPU animation, dây nối Bezier & @media print
+│       └── clay-motion.css        # Hệ thống nút 3D Claymorphism, 60fps GPU animation, dây nối Bezier
 ├── data/
-│   ├── grade3.json                # Dữ liệu 16 bài học chuẩn Lớp 3 (Toán, Tiếng Việt, Tiếng Anh)
-│   ├── grade4.json                # Dữ liệu 14 bài học chuẩn Lớp 4
-│   └── grade5.json                # Dữ liệu 14 bài học chuẩn Lớp 5
+│   ├── grade3.json                # Dữ liệu 14 bài học Lớp 3 (Toán, Tiếng Việt, Tiếng Anh)
+│   ├── grade4.json                # Dữ liệu 15 bài học Lớp 4
+│   └── grade5.json                # Dữ liệu 15 bài học Lớp 5
 ├── js/
 │   ├── store.js                   # Quản lý trạng thái tập trung (Single Source of Truth), localStorage & cache JSON
 │   ├── quizEngine.js              # Chấm điểm 4 dạng bài, chuẩn hóa input & cơ chế phản hồi sư phạm 3 tầng
-│   ├── renderer.js                # Render DOM an toàn (không innerHTML thô), Mascot SVG 3 mood, Canvas Confetti & Báo cáo
-│   └── main.js                    # Khởi tạo ứng dụng, Event Delegation, Adult Gate & Parent Portal
+│   ├── renderer.js                # Render DOM an toàn (không innerHTML thô), Mascot SVG 3 mood, Canvas Confetti & Tiến trình
+│   └── main.js                    # Khởi tạo ứng dụng, điều hướng và khôi phục bài học
 └── README.md                      # Hướng dẫn kỹ thuật và hướng dẫn biên dịch Tailwind tĩnh
 ```
 
 ---
 
-## 👨‍👩‍👧 3. Góc Phụ Huynh & Thầy Cô (Parent & Teacher Corner)
+## 3. Bản dành cho học sinh
 
-Được bố trí ở thanh điều hướng và chân trang, được bảo vệ bởi **Hộp thoại kiểm tra người lớn (Parental Gate)** bằng một phép toán ngẫu nhiên (ví dụ `7 × 8 = ?`) để tránh việc học sinh ấn nhầm.
+Bản FL-20261213.1 sử dụng `index.html`. Đường dẫn cũ `prototype_math_and_learn.html` chuyển đến đây. Hai tệp cũ `app.js` và `style.css` không được tải. Bản học sinh không mở cổng phụ huynh, nhập đề, đặt lại dữ liệu hoặc báo cáo nâng cao.
 
-### Các tính năng cốt lõi:
-1. **Bảng tổng hợp tiến độ cá nhân hóa:**
-   - Theo dõi từng khối lớp (Khối 3, Khối 4, Khối 5).
-   - Thống kê lượt trả lời, tỷ lệ trả lời đúng ngay lần đầu và số sao theo khối lớp. Chuỗi ngày học tính chung cho hồ sơ trên thiết bị.
-   - Bảng phân tích chi tiết từng môn: Toán Học, Tiếng Việt, Tiếng Anh.
-   - Chẩn đoán năng lực: Danh sách các kỹ năng đã nắm vững và các kỹ năng cần ôn luyện thêm.
-2. **In / Xuất Báo Cáo PDF Khổ A4:**
-   - Bấm nút **In / Xuất PDF** để mở hộp thoại in của trình duyệt (`window.print()`).
-   - Tích hợp sẵn CSS `@media print` giúp ẩn toàn bộ nút bấm, canvas, header và background đậm, trình bày phiếu đánh giá trang nhã, sắc nét trên khổ A4.
-3. **Nhập Bộ Câu Hỏi JSON Tùy Chỉnh (Dành cho Giáo viên):**
-   - Giáo viên có thể tải lên tệp `.json` hoặc dán mã JSON câu hỏi tự biên soạn.
-   - Hệ thống tự động phân tích và lưu vào `localStorage`, ngay lập tức hiển thị bài tập vào danh mục luyện tập của khối lớp tương ứng.
-4. **Đặt Lại Dữ Liệu:**
-   - Nút đặt lại kèm hộp thoại xác nhận giúp học sinh làm lại từ đầu khi chuyển năm học hoặc ôn thi.
+- Mỗi bài giữ lượt gần nhất trong trình duyệt. Đổi khối khi đang học sẽ lưu bài cũ và mở danh sách luyện tập khối mới. Mở lại bài dở để tiếp tục.
+- Đúng ngay lần đầu nhận 10 sao, đúng sau khi thử lại nhận 5 sao, xem lời giải sau ba lần sai nhận 0 sao. Dữ liệu trống hoặc sai định dạng không tính lượt.
+- Luyện lại sau khi hoàn thành bắt đầu lượt mới từ 0 sao. Tổng tích lũy và huy hiệu vẫn giữ. Tiến trình hiển thị theo từng bài của khối đang chọn. Đổi tên hiển thị không tạo hồ sơ mới.
+- Dữ liệu chỉ có trên cùng trình duyệt, thiết bị và địa chỉ trang. Không có đồng bộ tài khoản. Nên dùng một thẻ trình duyệt cho mỗi phiên.
 
-### Chuẩn Schema JSON để Giáo viên nhập câu hỏi:
-```json
-{
-  "title": "Bài tập ôn tập cuối tuần môn Toán",
-  "questions": [
-    {
-      "id": "q-custom-1",
-      "type": "choice",
-      "prompt": "Tính giá trị của biểu thức: 125 × 4 = ?",
-      "options": [
-        { "id": "A", "text": "480" },
-        { "id": "B", "text": "500" },
-        { "id": "C", "text": "520" },
-        { "id": "D", "text": "600" }
-      ],
-      "answer": "B",
-      "hint": "Em có thể tách: 100 × 4 = 400 và 25 × 4 = 100, sau đó lấy 400 + 100."
-    },
-    {
-      "id": "q-custom-2",
-      "type": "input",
-      "prompt": "Điền số thích hợp vào chỗ chấm: Một hình vuông có cạnh 8 cm thì chu vi là ... cm.",
-      "answer": "32",
-      "hint": "Chu vi hình vuông bằng độ dài một cạnh nhân với 4: 8 × 4 = ?"
-    }
-  ]
-}
-```
+## 4. Chạy và kiểm thử
 
----
-
-## 🛠️ 4. Chạy ứng dụng và cập nhật CSS
-
-Mở `index.html` qua máy chủ tĩnh để trình duyệt tải các mô-đun JavaScript và học liệu JSON. Bản triển khai dùng `assets/css/tailwind.css` có sẵn trong kho mã nguồn. Khi thay đổi lớp Tailwind trong HTML hoặc JavaScript, tạo lại CSS và lưu tệp đã cập nhật cùng mã nguồn.
+Dùng Node.js 22 trở lên, chạy `node preview.cjs` rồi mở [FUNLEARN trên máy](http://127.0.0.1:4173/). CSS đã biên dịch sẵn. Xem [báo cáo kiểm thử](qa/NGHIEM_THU.md).
 
 ```bash
-npm ci
-npm run build:css
+node check_lessons.js
+node verify_subjects.js
 ```
 
-Tiến độ học và đề tự nhập được lưu trong trình duyệt của từng thiết bị.
+Để tái tạo CSS, cài các gói trong package.json rồi chạy `node build_css.js`. Để chạy kiểm thử giao diện, cài Playwright vào môi trường kiểm thử cùng Chrome hoặc Edge rồi chạy `node tests/browser.cjs`. Đặt biến môi trường `BROWSER_CHANNEL=msedge` để dùng Edge và `EVIDENCE` là thư mục nhận ảnh nếu cần.
+
+### Kiểm tra trước khi xuất bản
+
+1. Kiểm tra khối, môn, tiêu đề, thẻ ghi nhớ và mục tiêu từng câu. Học liệu chỉ lấy từ `questionBank[lesson.id]`. Mỗi câu dùng đúng `skillTag` của bài.
+2. Tự giải từng câu, kiểm tra phương án, cặp ghép, đơn vị và lời giải. Ví dụ minh họa dùng dữ kiện khác. Trường `hint` hướng dẫn phương pháp, `solution` giải thích kết quả. Đặt `caseSensitive` khi mục tiêu là viết hoa.
+3. Tăng `version` của tệp khối nếu thay đổi thứ tự, đáp án hoặc nội dung làm mất tính tương thích của lượt đang lưu. Khi đó cần bắt đầu lại các bài của khối, tổng sao vẫn giữ.
+4. Chạy cả ba lệnh kiểm tra. Kiểm tra tự động bắt lỗi cấu trúc và một số trường hợp lộ đáp án. Người biên tập vẫn cần duyệt ngữ nghĩa.
 
 ---
 

@@ -443,8 +443,7 @@ body > section,
   flex-shrink: 0;
 }
 
-.header-grades button,
-.report-grade-btn {
+.header-grades button {
   white-space: nowrap;
 }
 
@@ -562,6 +561,38 @@ html:has(.app-dialog[open]) {
 }
 
 @media (max-width: 40rem) {
+  #global-app-header {
+    position: relative;
+  }
+
+  .header-navigation .brand-name {
+    display: none;
+  }
+
+  .header-utilities .header-profile {
+    flex-basis: 100%;
+  }
+
+  body:has(#screen-exercise-room:not([hidden])) .header-profile {
+    display: none;
+  }
+
+  .header-utilities {
+    justify-content: space-between;
+  }
+
+  #screen-exercise-room > .clay-card:first-child {
+    align-items: stretch;
+  }
+
+  #screen-exercise-room > .clay-card:first-child > div:last-child {
+    justify-content: space-between;
+  }
+
+  #ex-question-card > div:first-child {
+    flex-wrap: wrap;
+  }
+
   body > section:not(#screen-start) {
     padding-inline: 0.75rem;
     padding-block: 1rem;
@@ -585,9 +616,7 @@ html:has(.app-dialog[open]) {
   }
 
   #ex-question-card,
-  .app-dialog > .clay-card,
-  #parent-report-printable,
-  #custom-json-panel {
+  .app-dialog > .clay-card {
     padding: 1rem;
   }
 
@@ -620,71 +649,23 @@ html:has(.app-dialog[open]) {
 
 @media (max-height: 34rem) and (max-width: 60rem) {
   #global-app-header {
-    position: static;
+    position: relative;
   }
 }
 
-/* ========================================================
-   8. @MEDIA PRINT: IN / XUẤT BÁO CÁO PDF SẠCH TRÊN KHỔ A4
-   ======================================================== */
-
-#print-report {
-  display: none;
+.progress-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 1rem;
+  padding: 1rem;
 }
-
-@media print {
-  html:has(.app-dialog[open]) {
-    overflow: visible;
-  }
-
-  body {
-    background: #FFFFFF !important;
-    color: #000000 !important;
-    font-size: 11pt !important;
-  }
-
-  body > :not(#print-report),
-  .no-print {
-    display: none !important;
-  }
-
-  #print-report:not(:empty) {
-    display: block !important;
-  }
-
-  #print-report > div {
-    padding: 0;
-    background: #FFFFFF;
-    border: 0;
-  }
-
-  /* Reset shadows and cards for crisp black/white or minimal-color A4 printing */
-  .clay-card,
-  .clay-card-nested {
-    box-shadow: none !important;
-    border: 1px solid #CBD5E1 !important;
-    background: #FFFFFF !important;
-    break-inside: avoid;
-  }
-
-  /* Clean table borders */
-  table {
-    border-collapse: collapse !important;
-    width: 100% !important;
-  }
-
-  th, td {
-    border: 1px solid #E2E8F0 !important;
-    padding: 6pt 8pt !important;
-  }
-
-  th {
-    background-color: #F8FAFC !important;
-    font-weight: bold !important;
-  }
-
-  @page {
-    size: A4 portrait;
-    margin: 12mm 15mm;
-  }
-}
+.progress-row > div { flex: 1 1 18rem; }
+.progress-row p { color: #475569; margin-top: .25rem; }
+.progress-row button { background: #62c9f3; font-weight: 800; padding: .75rem 1rem; border-radius: .875rem; }
+#lesson-progress h4 { padding-block-start: 1rem; }
+#storage-warning { padding: .75rem; text-align: center; background: #fee2e2; }

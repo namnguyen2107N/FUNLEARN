@@ -43,7 +43,7 @@
     <div class="header-utilities flex flex-wrap items-center gap-2.5">
       <!-- Stars Counter -->
       <div class="flex items-center gap-2 bg-amber-50 px-3.5 py-1.5 rounded-2xl border border-amber-200 shadow-xs" title="Số sao tích lũy">
-        <span class="text-lg">⭐</span>
+        <span class="text-lg">Tổng ⭐</span>
         <span class="text-sm font-black text-amber-900" id="global-stars">0</span>
       </div>
 
@@ -52,12 +52,6 @@
         <span class="text-lg">🔥</span>
         <span class="text-sm font-black text-rose-800" id="global-streak">1 ngày</span>
       </div>
-
-      <!-- Parent & Teacher Portal Button -->
-      <button data-action="open-parent-gate" class="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-amber-100/80 hover:bg-amber-200 text-amber-900 font-black text-xs border border-amber-300 transition clay-option" aria-label="Góc Phụ huynh & Thầy cô">
-        <span class="text-base">👨‍👩‍👧</span>
-        <span class="hidden md:inline">Phụ huynh</span>
-      </button>
 
       <!-- Accessibility Toolbar Button (UDL 3.0) -->
       <button id="btn-accessibility-toggle" data-action="toggle-accessibility-menu" class="w-10 h-10 rounded-2xl bg-amber-50 hover:bg-amber-100 flex items-center justify-center font-bold text-slate-700 transition clay-option text-base border border-amber-200" aria-label="Cài đặt trợ năng (UDL 3.0)" aria-expanded="false" aria-controls="accessibility-menu" title="Trợ năng & Cài đặt">
@@ -122,6 +116,7 @@
       </div>
     </div>
   </header>
+  <p id="storage-warning" role="alert" hidden>Trình duyệt không lưu được tiến trình. Nếu tải lại, em có thể mất kết quả vừa làm.</p>
   <div id="curriculum-status" hidden class="w-full max-w-4xl mx-auto px-4 py-3 text-sm font-bold text-amber-900">
     <p id="curriculum-message" role="status"></p>
     <button data-action="retry-curriculum" hidden class="px-3 py-2 mt-2 rounded-xl bg-amber-100 hover:bg-amber-200">Thử tải lại</button>
@@ -237,7 +232,7 @@
     </main>
 
     <footer class="w-full px-8 py-4 border-t border-amber-200/60 bg-white/70 text-center text-xs text-slate-500 z-20 font-bold">
-      FUNLEARN - Học vui mỗi ngày
+      Tiến trình và sao chỉ lưu trên trình duyệt này, không đồng bộ sang thiết bị khác.
     </footer>
 
   </section>
@@ -311,7 +306,7 @@
           <div class="w-18 h-18 rounded-2xl bg-[#A99AF5] flex items-center justify-center text-4xl shadow-md">
             📊
           </div>
-          <h4 class="text-xl font-black text-slate-800">Kỹ Năng</h4>
+          <h4 class="text-xl font-black text-slate-800">Tiến trình</h4>
         </div>
 
         <!-- Mục 7: Thành Tích -->
@@ -327,7 +322,7 @@
 
     <!-- Home Footer -->
     <footer class="pt-6 border-t border-amber-200/60 text-center text-xs text-slate-500 font-bold">
-      FUNLEARN - Học vui mỗi ngày
+      Tiến trình và sao chỉ lưu trên trình duyệt này, không đồng bộ sang thiết bị khác.
     </footer>
 
   </section>
@@ -423,7 +418,7 @@
 
         <div class="flex flex-col items-end gap-1">
           <p class="text-xs sm:text-sm font-black text-sky-600 bg-sky-50 px-3 py-1 rounded-xl border border-sky-200" id="ex-counter-label">Câu 1 / 4</p>
-          <!-- Smooth Progress Bar -->
+          <p id="run-stars" class="text-xs font-black text-amber-900"></p>
           <div class="w-24 sm:w-32 bg-slate-100 rounded-full h-2 overflow-hidden border border-slate-200">
             <div id="ex-progress-bar" class="bg-gradient-to-r from-[#62C9F3] to-[#78D9AE] h-full rounded-full transition-all duration-300 ease-out" style="width: 25%"></div>
           </div>
@@ -522,34 +517,13 @@
 
       <div class="flex items-center gap-3">
         <span class="text-4xl" aria-hidden="true">📊</span>
-        <h3 class="text-3xl font-black text-slate-800">Kỹ Năng Theo Khối Lớp</h3>
+        <h3 id="progress-title" class="text-3xl font-black text-slate-800">Tiến trình học</h3>
       </div>
     </div>
 
-    <div class="clay-card p-8 space-y-6">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        
-        <div class="p-6 rounded-3xl bg-emerald-50/70 border-2 border-emerald-200 space-y-4">
-          <div class="flex items-center gap-2 font-black text-emerald-900 text-base">
-            <span class="text-2xl" aria-hidden="true">🌟</span>
-            <span>Đã làm tốt</span>
-          </div>
-          <ul id="skills-mastered-list" class="space-y-3 text-base text-slate-700 font-bold">
-            <!-- Sinh động theo khối lớp từ renderer.js -->
-          </ul>
-        </div>
+    <p class="text-sm font-bold text-slate-600">Kết quả lượt gần nhất của mỗi bài trên trình duyệt này. Mỗi câu chỉ tính một lần, kể cả khi em thử lại.</p>
+    <div id="lesson-progress" class="space-y-3">
 
-        <div class="p-6 rounded-3xl bg-amber-50/70 border-2 border-amber-200 space-y-4">
-          <div class="flex items-center gap-2 font-black text-amber-900 text-base">
-            <span class="text-2xl" aria-hidden="true">🌱</span>
-            <span>Cần ôn thêm</span>
-          </div>
-          <ul id="skills-review-list" class="space-y-3 text-base text-slate-700 font-bold">
-            <!-- Mỗi chuyên đề có nút LUYỆN LẠI riêng biệt -->
-          </ul>
-        </div>
-
-      </div>
     </div>
 
   </section>
@@ -640,7 +614,7 @@
       <div id="completion-mascot-container" class="flex justify-center -mt-2"></div>
 
       <div class="space-y-1.5">
-        <span class="text-xs font-black uppercase text-amber-700 bg-amber-100 px-3 py-1 rounded-full border border-amber-200">Hoàn Thành Xuất Sắc</span>
+        <span class="text-xs font-black uppercase text-amber-700 bg-amber-100 px-3 py-1 rounded-full border border-amber-200">Đã hoàn thành lượt học</span>
         <h3 class="text-2xl sm:text-3xl font-black text-slate-800" id="completion-modal-title">Chúc mừng em! 🎉</h3>
         <p class="text-xs sm:text-sm font-bold text-slate-500" id="completion-modal-subtitle">Em đã hoàn thành bài học hôm nay!</p>
       </div>
@@ -649,7 +623,7 @@
       <div class="p-5 bg-gradient-to-tr from-amber-50 to-orange-50 rounded-2xl border-2 border-amber-200 flex items-center justify-around">
         <div class="text-center">
           <span class="text-3xl block">⭐</span>
-          <span class="text-xs font-bold text-slate-500 mt-1 block">Sao tích lũy</span>
+          <span class="text-xs font-bold text-slate-500 mt-1 block">Sao lượt này</span>
           <span class="text-2xl font-black text-amber-900" id="completion-stars-earned">+20 ⭐</span>
         </div>
         <div class="h-10 w-px bg-amber-200"></div>
@@ -662,8 +636,9 @@
 
       <!-- Action Buttons -->
       <div class="space-y-2 pt-2">
+        <button data-action="restart-lesson" class="w-full py-3 bg-amber-100 text-amber-900 font-black rounded-2xl text-sm clay-btn">Luyện tập lại • Lượt mới từ 0 sao</button>
         <button data-action="finish-completion-to-skills" class="w-full py-4 bg-[#62C9F3] hover:bg-[#4ebfe8] text-slate-900 font-black rounded-2xl text-base clay-btn flex items-center justify-center gap-2 shadow-md">
-          <span>XEM BẢNG KỸ NĂNG</span>
+          <span>XEM TIẾN TRÌNH</span>
           <span>📊</span>
         </button>
         <button data-action="finish-completion-to-home" class="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black rounded-2xl text-sm transition flex items-center justify-center gap-2">
@@ -673,223 +648,6 @@
     </div>
   </dialog>
 
-
-  <!-- ========================================================
-       MODAL 3: XÁC MINH NGƯỜI LỚN (PARENTAL GATE)
-       Phép toán bảo vệ để học sinh không bấm nhầm vào khu vực quản trị
-       ======================================================== -->
-  <dialog id="modal-parental-gate" aria-labelledby="gate-modal-title" class="app-dialog fixed inset-0 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-    <div class="clay-card max-w-md w-full p-6 sm:p-8 bg-white border-4 border-white shadow-2xl space-y-5 relative pop-anim">
-      <div class="flex items-center justify-between border-b border-amber-100 pb-3">
-        <div class="flex items-center gap-2.5">
-          <span class="text-2xl" aria-hidden="true">🔒</span>
-          <h3 class="text-xl font-black text-slate-800" id="gate-modal-title">Xác Nhận Người Lớn</h3>
-        </div>
-        <button data-action="close-parent-gate" aria-label="Đóng hộp thoại" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs flex items-center justify-center transition">✕</button>
-      </div>
-
-      <div class="space-y-2 text-slate-700">
-        <p class="text-xs font-bold text-slate-500">Khu vực dành cho Phụ huynh và Thầy cô giáo. Vui lòng giải phép tính dưới đây để xác nhận:</p>
-        <div class="p-4 bg-amber-50 rounded-2xl border-2 border-amber-200 text-center">
-          <span id="gate-math-prompt" class="text-2xl sm:text-3xl font-black text-amber-900 tracking-wider">7 × 8 = ?</span>
-        </div>
-      </div>
-
-      <div class="space-y-3">
-        <label for="gate-answer-input" class="block text-xs font-black uppercase text-slate-600">Kết quả của phép tính:</label>
-        <input type="number" id="gate-answer-input" inputmode="numeric" placeholder="Nhập số..." class="w-full h-14 px-4 text-center text-xl font-black bg-slate-50 border-2 border-slate-300 focus:border-[#62C9F3] focus:outline-none rounded-xl" autocomplete="off">
-        <p id="gate-error-message" role="alert" class="text-xs font-black text-rose-600 hidden text-center"></p>
-      </div>
-
-      <div class="pt-2 flex items-center justify-end gap-3">
-        <button data-action="close-parent-gate" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs transition">
-          Hủy bỏ
-        </button>
-        <button data-action="verify-parent-gate" class="flex-1 py-3.5 bg-[#62C9F3] hover:bg-[#4cbbe6] text-slate-900 font-black rounded-xl text-sm clay-btn flex items-center justify-center gap-2">
-          <span>Xác Nhận</span>
-          <span>➔</span>
-        </button>
-      </div>
-    </div>
-  </dialog>
-
-
-  <!-- ========================================================
-       MODAL 4: GÓC PHỤ HUYNH & GIÁO VIÊN (PARENT & TEACHER PORTAL)
-       Báo cáo tiến độ A4, Nhập đề JSON tùy chỉnh, Đặt lại dữ liệu
-       ======================================================== -->
-  <dialog id="modal-parent-portal" aria-labelledby="portal-modal-title" class="app-dialog fixed inset-0 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-sm">
-    <div class="clay-card max-w-4xl w-full my-auto p-5 sm:p-8 bg-white border-4 border-white shadow-2xl space-y-6 relative pop-anim">
-      
-      <!-- Modal Top Header (no-print) -->
-      <div class="flex items-start sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 no-print">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 shrink-0 rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center text-2xl shadow-2xs">
-            👨‍👩‍👧
-          </div>
-          <div>
-            <h3 class="text-xl sm:text-2xl font-black text-slate-800" id="portal-modal-title">Góc Phụ Huynh & Thầy Cô</h3>
-            <p class="text-xs font-bold text-slate-500">Báo cáo đánh giá năng lực & Quản trị học liệu số</p>
-          </div>
-        </div>
-
-        <button data-action="close-parent-portal" aria-label="Đóng giao diện phụ huynh" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-black text-sm flex items-center justify-center transition">
-          ✕
-        </button>
-      </div>
-
-      <!-- Action Toolbar (no-print) -->
-      <p id="report-load-status" role="status" hidden class="text-sm font-bold text-amber-900 no-print"></p>
-      <div class="flex flex-wrap items-center justify-between gap-3 p-3 bg-amber-50/70 rounded-2xl border border-amber-200 no-print">
-        <!-- Grade Switcher Tabs -->
-        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Chọn khối lớp báo cáo">
-          <span class="text-xs font-black text-slate-700 mr-1.5">Khối lớp:</span>
-          <button data-action="change-report-grade" data-grade="3" class="report-grade-btn px-3 py-1.5 rounded-xl font-black text-xs transition bg-[#FFC85A] text-slate-900 shadow-2xs">Khối 3</button>
-          <button data-action="change-report-grade" data-grade="4" class="report-grade-btn px-3 py-1.5 rounded-xl font-bold text-xs transition bg-white text-slate-600 hover:text-slate-900 border border-slate-200">Khối 4</button>
-          <button data-action="change-report-grade" data-grade="5" class="report-grade-btn px-3 py-1.5 rounded-xl font-bold text-xs transition bg-white text-slate-600 hover:text-slate-900 border border-slate-200">Khối 5</button>
-        </div>
-
-        <!-- Actions: Print, Import, Reset -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button data-action="print-parent-report" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs rounded-xl clay-btn flex items-center gap-1.5 shadow-2xs" title="In báo cáo ra giấy hoặc xuất file PDF">
-            <span>🖨️</span>
-            <span>In / Xuất PDF</span>
-          </button>
-          <button data-action="toggle-custom-json-panel" class="px-3.5 py-2 bg-[#62C9F3] hover:bg-[#4bb3dd] text-slate-900 font-black text-xs rounded-xl clay-btn flex items-center gap-1.5 shadow-2xs" title="Thêm đề thi hoặc câu hỏi mới cho học sinh">
-            <span>📥</span>
-            <span>Nhập đề JSON</span>
-          </button>
-          <button data-action="reset-progress" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-black text-xs rounded-xl transition" title="Xóa lịch sử và làm lại từ đầu">
-            <span>🔄</span>
-            <span>Đặt lại</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Collapsible Custom JSON Panel (no-print) -->
-      <div id="custom-json-panel" hidden class="hidden p-5 bg-sky-50/80 rounded-2xl border-2 border-dashed border-sky-300 space-y-4 no-print pop-anim">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2 font-black text-sky-950 text-sm">
-            <span>📥</span>
-            <span>Nhập Bộ Câu Hỏi Tùy Chỉnh (JSON Schema Giáo Viên)</span>
-          </div>
-          <button data-action="toggle-custom-json-panel" class="text-xs font-bold text-slate-400 hover:text-slate-600">Đóng ✕</button>
-        </div>
-
-        <p class="text-xs text-slate-600 font-medium leading-relaxed">
-          Thầy cô và phụ huynh có thể tải lên tệp tin <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200 font-mono text-[11px]">.json</code> hoặc dán trực tiếp mã JSON bài tập vào ô bên dưới. Hệ thống sẽ lưu trữ và tự động đưa vào danh mục bài tập của khối lớp đang chọn.
-        </p>
-
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <input type="file" id="custom-json-file-input" accept=".json" class="hidden">
-          <button data-action="trigger-json-file" class="px-4 py-2.5 bg-white hover:bg-sky-100 text-sky-900 font-black text-xs rounded-xl border border-sky-300 transition flex items-center justify-center gap-2">
-            <span>📁</span>
-            <span>Chọn tệp .json</span>
-          </button>
-          <span class="text-xs text-slate-400 font-bold hidden sm:inline">hoặc dán nội dung vào khung bên dưới:</span>
-        </div>
-
-        <textarea id="custom-json-textarea" rows="5" class="w-full p-3 font-mono text-xs bg-white border border-slate-300 rounded-xl focus:border-sky-500 focus:outline-none" placeholder='{\n  "title": "Bài tập luyện thêm môn Toán",\n  "questions": [\n    {\n      "id": "q-custom-1",\n      "type": "choice",\n      "prompt": "Tính: 15 × 4 = ?",\n      "options": [{"id":"A","text":"50"},{"id":"B","text":"60"},{"id":"C","text":"70"}],\n      "answer": "B",\n      "hint": "15 × 2 = 30; 30 × 2 = 60"\n    }\n  ]\n}'></textarea>
-
-        <div class="flex items-center justify-between">
-          <span id="custom-json-feedback" class="text-xs font-bold"></span>
-          <button data-action="submit-custom-json" class="px-6 py-2.5 bg-[#62C9F3] hover:bg-[#49b5df] text-slate-900 font-black text-xs rounded-xl clay-btn shadow-xs">
-            Lưu & Nhập Đề Thi ➔
-          </button>
-        </div>
-      </div>
-
-      <!-- ========================================================
-           VÙNG BÁO CÁO CÓ THỂ IN / XUẤT PDF (PRINTABLE REPORT)
-           Hiển thị trực quan trên web và xuất chuẩn A4 sạch sẽ
-           ======================================================== -->
-      <div id="parent-report-printable" class="p-6 sm:p-8 bg-slate-50/70 rounded-3xl border-2 border-slate-200/90 space-y-6">
-        
-        <!-- Printable Report Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-slate-200 pb-4">
-          <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xl sm:text-2xl font-black text-slate-800">FUNLEARN - Học vui mỗi ngày</span>
-              <span class="text-xs font-black bg-sky-100 text-sky-900 px-2 py-0.5 rounded border border-sky-300">CT GDPT 2018</span>
-            </div>
-            <h4 class="text-xl sm:text-2xl font-black text-slate-900">PHIẾU ĐÁNH GIÁ NĂNG LỰC HỌC TẬP</h4>
-            <p class="text-xs text-slate-600 font-bold" id="report-meta-info">Học sinh: Khối Lớp 3 • Ngày lập: --/--/----</p>
-            <p class="text-xs text-slate-600" id="report-legacy-note" hidden>Dữ liệu cũ thiếu thông tin khối lớp. Sao và huy hiệu đã tích lũy vẫn hiển thị tại trang học.</p>
-          </div>
-          <div class="text-left sm:text-right space-y-0.5">
-            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Trạng thái rèn luyện</span>
-            <span id="report-overall-status" class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 font-black text-xs border border-emerald-300">
-              Đang học tập tích cực
-            </span>
-          </div>
-        </div>
-
-        <!-- 4 KPI Summary Cards -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="report-kpi-container">
-          <!-- Rendered dynamically -->
-        </div>
-
-        <!-- Subject Performance Table -->
-        <div class="space-y-3">
-          <h5 class="text-sm font-black text-slate-800 flex items-center gap-2">
-            <span>📚</span>
-            <span>Tiến Độ & Mức Độ Thành Thạo Theo Môn Học:</span>
-          </h5>
-          <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-slate-100 text-slate-700 font-black border-b border-slate-200">
-                <tr>
-                  <th class="p-3">Môn học</th>
-                  <th class="p-3 text-center">Lượt trả lời</th>
-                  <th class="p-3 text-center">Lượt trả lời đúng</th>
-                  <th class="p-3 text-center">Tỷ lệ chính xác</th>
-                  <th class="p-3">Nhận xét sư phạm</th>
-                </tr>
-              </thead>
-              <tbody id="report-subjects-table-body" class="divide-y divide-slate-100 font-medium text-slate-800">
-                <!-- Rendered dynamically -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Skills Diagnostics (Vững vàng & Cần ôn thêm) -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-          <!-- Mastered Skills -->
-          <div class="p-4 bg-emerald-50/60 rounded-2xl border border-emerald-200 space-y-2.5">
-            <div class="flex items-center gap-2 font-black text-emerald-900 text-sm">
-              <span class="text-lg">🌟</span>
-              <span>Kỹ Năng Đã Nắm Vững (Tỷ lệ đúng cao):</span>
-            </div>
-            <ul id="report-mastered-skills" class="space-y-1.5 text-xs font-bold text-slate-700 pl-2">
-              <!-- Rendered dynamically -->
-            </ul>
-          </div>
-
-          <!-- Needs Review Skills -->
-          <div class="p-4 bg-amber-50/60 rounded-2xl border border-amber-200 space-y-2.5">
-            <div class="flex items-center gap-2 font-black text-amber-900 text-sm">
-              <span class="text-lg">🌱</span>
-              <span>Kỹ Năng Cần Khuyến Khích Ôn Thêm:</span>
-            </div>
-            <ul id="report-review-skills" class="space-y-1.5 text-xs font-bold text-slate-700 pl-2">
-              <!-- Rendered dynamically -->
-            </ul>
-          </div>
-        </div>
-
-        <!-- Teacher / Parent Note Footer in Print -->
-        <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between text-[11px] text-slate-500 font-medium">
-          <p>Báo cáo tổng hợp tiến độ đã lưu trên thiết bị này.</p>
-          <p class="mt-1 sm:mt-0 font-bold">Xác nhận của Giáo viên / Phụ huynh: ____________________</p>
-        </div>
-
-      </div>
-
-    </div>
-  </dialog>
-
-  <div id="print-report"></div>
   <!-- ES6 Modules Script Entry -->
   <script type="module" src="js/main.js"></script>
 </body>

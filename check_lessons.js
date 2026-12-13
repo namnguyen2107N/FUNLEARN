@@ -1,30 +1,46 @@
-const fs = require('fs');
-const code = fs.readFileSync('app.js', 'utf8');
-
-global.window = { addEventListener: () => {} };
-global.document = {
-    getElementById: () => ({ innerText: '', innerHTML: '', classList: { add(){}, remove(){} }, appendChild(){} }),
-    querySelectorAll: () => []
-};
-
-eval(code.replace('const appState =', 'global.appState ='));
-
-console.log('--- CHECKING ALL LESSONS IN CURRICULUM ---');
-let missingCount = 0;
+// Run before publishing. Editorial review still checks meaning and worked examples.
+const assert = require('node:assert/strict');
+const ids = new Set();
+let count = 0;
 for (const grade of [3, 4, 5]) {
-    const cur = appState.gradeCurriculum[grade];
-    for (const [subjKey, subj] of Object.entries(cur)) {
-        if (subj.lessons) {
-            for (const les of subj.lessons) {
-                const hasQ = !!appState.questionBank[les.id];
-                if (!hasQ) {
-                    missingCount++;
-                    console.log(`[MISSING] Grade ${grade} [${subjKey}] lesson ${les.id} ('${les.title}') status=${les.status}`);
-                } else {
-                    console.log(`[OK] Grade ${grade} [${subjKey}] lesson ${les.id} questions=${appState.questionBank[les.id].length}`);
-                }
-            }
+  const data = require('./data/grade' + grade + '.json');
+  assert.equal(data.grade, grade);
+  assert.ok(data.version);
+  const bank = new Set(Object.keys(data.questionBank));
+  for (const [key, subject] of Object.entries(data.subjects)) {
+    const prefix = { toan: 'toan', 'tieng-viet': 'tv', 'tieng-anh': 'eng' }[key] + '-g' + grade + '-';
+    assert.equal(subject.key, key);
+    for (const lesson of subject.lessons) {
+      const { id, summaryCard, skillTag } = lesson;
+      assert.ok(id.startsWith(prefix) && skillTag.startsWith(prefix) && !ids.has(id), id);
+      ids.add(id);
+      assert.ok(bank.delete(id) && lesson.title && lesson.title === lesson.lessonTitle, id);
+      assert.ok(summaryCard.keyPoints.length && summaryCard.example && summaryCard.title, id);
+      const questions = data.questionBank[id];
+      assert.deepEqual(new Set(questions.map(q => q.type)), new Set(['choice', 'input', 'match', 'true_false']), id);
+      assert.equal(new Set(questions.map(q => q.id)).size, questions.length, id);
+      for (const q of questions) {
+        const ref = id + '/' + q.id;
+        count++;
+        assert.equal(q.skillTag, skillTag, ref);
+        assert.ok(q.prompt && q.hint && q.solution && q.hint !== q.solution, ref);
+        if (q.type === 'match') {
+          assert.ok(q.pairs.length > 1 && q.pairs.every(p => p.left && p.right && p.id), ref);
+          assert.equal(new Set(q.pairs.map(p => p.id)).size, q.pairs.length, ref);
+        } else {
+          const answer = q.options ? q.options.find(o => o.id === q.correct)?.text : q.correct;
+          assert.ok(answer, ref);
+          if (q.options) assert.equal(new Set(q.options.map(o => o.id)).size, q.options.length, ref);
+          if (q.type !== 'true_false') {
+            const tokens = s => ' ' + s.toLowerCase().replace(/[^\p{L}\d<>=]+/gu, ' ').trim() + ' ';
+            assert.ok(!tokens(q.hint).includes(tokens(answer)), ref + ': hint contains answer');
+          }
         }
+      }
+      if (id === 'toan-g5-w1') assert.doesNotMatch(JSON.stringify(lesson) + JSON.stringify(questions), /ô tô|vận tốc|km\/h/i);
+      if (id === 'toan-g3-w1') assert.doesNotMatch(JSON.stringify(summaryCard), /345|428|773/);
     }
+  }
+  assert.equal(bank.size, 0);
 }
-console.log('Total missing question bank entries:', missingCount);
+console.log(ids.size + ' lessons, ' + count + ' questions verified.');

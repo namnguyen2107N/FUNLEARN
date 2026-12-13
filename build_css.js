@@ -3,7 +3,7 @@ const { readFile, writeFile } = require('node:fs/promises');
 const path = require('node:path');
 
 async function buildStyles() {
-  const sources = ['index.html', 'prototype_math_and_learn.html', 'app.js', 'js/renderer.js'];
+  const sources = ['index.html', 'js/renderer.js'];
   const contents = await Promise.all(sources.map(file => readFile(path.join(__dirname, file), 'utf8')));
   const candidates = new Set(contents.flatMap(source => source.match(/[^\s"'`<>=(){};,]+/g) ?? []));
   const input = await readFile(require.resolve('tailwindcss/index.css'), 'utf8');

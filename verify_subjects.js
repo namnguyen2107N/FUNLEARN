@@ -1,113 +1,62 @@
-// verify_subjects.js
-const fs = require('fs');
-const code = fs.readFileSync('app.js', 'utf8');
+const assert = require('node:assert/strict');
+global.localStorage = { getItem: () => null, setItem: () => {} };
 
-// Mock browser environment
-let renderedPrompt = '';
-let renderedTag = '';
-let renderedBook = '';
-
-global.window = { addEventListener: () => {}, scrollTo: () => {} };
-global.document = {
-  getElementById: (id) => ({
-    id,
-    innerText: '',
-    innerHTML: '',
-    classList: { add(){}, remove(){} },
-    appendChild(){},
-    set innerText(val) {
-      if (id === 'ex-prompt') renderedPrompt = val;
-      if (id === 'ex-tag') renderedTag = val;
-    },
-    get innerText() { return ''; }
-  }),
-  createElement: (tag) => ({
-    tagName: tag,
-    className: '',
-    innerHTML: '',
-    appendChild(){},
-    setAttribute(){},
-    dataset: {}
-  }),
-  querySelectorAll: () => []
-};
-global.navigateTo = () => {};
-
-eval(code.replace('const appState =', 'global.appState ='));
-
-console.log('=== VERIFYING SUBJECT ISOLATION FOR ALL 44 LESSONS ===');
-
-let errorCount = 0;
-
-for (const grade of [3, 4, 5]) {
-  appState.studentGrade = grade;
-  const cur = appState.gradeCurriculum[grade];
-  
-  for (const [subjKey, subj] of Object.entries(cur)) {
-    if (!subj.lessons) continue;
-
-    for (const les of subj.lessons) {
-      // Simulate launching exercise room
-      startExerciseRoom(les.id);
-      const ex = appState.exerciseEngine;
-      const q = ex.questions[0];
-
-      if (!q) {
-        console.error(`[FAIL] No question loaded for ${les.id}!`);
-        errorCount++;
-        continue;
+async function test() {
+  const { startQuiz } = await import('./js/quizEngine.js');
+  const store = await import('./js/store.js');
+  let stars = 0;
+  for (const grade of [3, 4, 5]) {
+    store.setGrade(grade);
+    const data = require('./data/grade' + grade + '.json');
+    for (const [id, questions] of Object.entries(data.questionBank)) {
+      const quiz = startQuiz(id, data);
+      for (const q of questions) {
+        assert.ok(quiz.checkAnswer().error);
+        assert.equal(quiz.attempts, 0);
+        if (q.type === 'match') {
+          for (const pair of q.pairs) quiz.setMatch(pair.id, pair.id);
+        } else if (q.type === 'input') {
+          quiz.setInput(q.correct);
+        } else quiz.selectChoice(q.correct);
+        assert.equal(quiz.checkAnswer().starsEarned, 10, id);
+        assert.equal(quiz.checkAnswer(), null);
+        stars += 10;
+        assert.equal(store.getState().stars, stars);
+        quiz.nextQuestion();
       }
+      assert.equal(quiz.summary().starsEarned, questions.length * 10);
+      assert.ok(startQuiz(id, data).isFinished);
 
-      // Check subject alignment
-      if (subjKey === 'tieng-viet') {
-        const isMathTag = q.tag && (q.tag.includes('Toán') || q.tag.includes('Math'));
-        const isChickenPrompt = q.prompt && (q.prompt.includes('gà trống') || q.prompt.includes('trang trại'));
-        if (isMathTag || isChickenPrompt) {
-          console.error(`[ERROR] Tiếng Việt lesson ${les.id} loaded MATH question! Prompt: ${q.prompt}`);
-          errorCount++;
-        } else {
-          console.log(`[PASS] Tiếng Việt [Grade ${grade}] ${les.id} -> "${q.prompt.substring(0, 50)}..." [${q.tag}]`);
+      const retry = startQuiz(id, data, true);
+      for (const q of questions) {
+        for (let tier = 1; tier <= 3; tier++) {
+          if (q.type === 'input') {
+            if (q.caseSensitive) retry.setInput(q.correct.toLowerCase());
+            else if (q.correct.includes('/')) retry.setInput('1/2');
+            else retry.setInput(/^\d+$/.test(q.correct) ? '99999' : 'khác');
+          } else if (q.type === 'match') {
+            q.pairs.forEach((pair, i) => retry.setMatch(pair.id, q.pairs[(i + 1) % q.pairs.length].id));
+          } else {
+            const wrong = q.options.find(o => o.id !== q.correct && !retry.disabledOptions.has(o.id));
+            if (!wrong) {
+              // A binary question has only one remaining option.
+              retry.selectChoice(q.correct);
+              assert.equal(retry.checkAnswer().starsEarned, 5);
+              stars += 5;
+              break;
+            }
+            retry.selectChoice(wrong.id);
+          }
+          const result = retry.checkAnswer();
+          assert.equal(result.tier, tier, id);
+          assert.equal(Boolean(result.solution), tier === 3);
+          assert.equal(Boolean(result.hint), tier === 2);
         }
-      } else if (subjKey === 'toan') {
-        const isVietTag = q.tag && (q.tag.includes('Tiếng Việt') || q.tag.includes('Chính tả'));
-        if (isVietTag) {
-          console.error(`[ERROR] Toán lesson ${les.id} loaded Tiếng Việt question! Prompt: ${q.prompt}`);
-          errorCount++;
-        } else {
-          console.log(`[PASS] Toán [Grade ${grade}] ${les.id} -> "${q.prompt.substring(0, 50)}..." [${q.tag}]`);
-        }
-      } else if (subjKey === 'tieng-anh') {
-        const isMathTag = q.tag && (q.tag.includes('Toán') && !q.tag.includes('Tiếng Anh'));
-        if (isMathTag) {
-          console.error(`[ERROR] Tiếng Anh lesson ${les.id} loaded Toán question! Prompt: ${q.prompt}`);
-          errorCount++;
-        } else {
-          console.log(`[PASS] Tiếng Anh [Grade ${grade}] ${les.id} -> "${q.prompt.substring(0, 50)}..." [${q.tag}]`);
-        }
+        assert.ok(retry.nextQuestion());
       }
+      assert.equal(store.getState().stars, stars);
     }
   }
+  console.log('All grades, four interaction types, retries and rewards passed.');
 }
-
-// Test Fallback Behavior: what if an unknown lesson ID is passed?
-console.log('\n=== TESTING FALLBACK SAFETY ===');
-startExerciseRoom('tv-unknown-test');
-if (appState.exerciseEngine.questions[0].tag.includes('Tiếng Việt')) {
-  console.log('[PASS] Fallback for tv-unknown-test loaded Tiếng Việt question safely!');
-} else {
-  console.error('[FAIL] Fallback for tv-unknown-test loaded WRONG subject:', appState.exerciseEngine.questions[0].tag);
-  errorCount++;
-}
-
-startExerciseRoom('eng-unknown-test');
-if (appState.exerciseEngine.questions[0].tag.includes('Tiếng Anh')) {
-  console.log('[PASS] Fallback for eng-unknown-test loaded Tiếng Anh question safely!');
-} else {
-  console.error('[FAIL] Fallback for eng-unknown-test loaded WRONG subject:', appState.exerciseEngine.questions[0].tag);
-  errorCount++;
-}
-
-console.log('\nTotal Errors:', errorCount);
-if (errorCount === 0) {
-  console.log('===> ALL TESTS PASSED! ZERO SUBJECT MIXING! <===');
-}
+test().catch(error => { console.error(error); process.exitCode = 1; });
