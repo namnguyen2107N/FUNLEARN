@@ -24,7 +24,7 @@ const curriculumScreens = new Set(['screen-subject-detail', 'screen-practice-hub
  */
 function handleStateChange(state, event) {
   renderer.renderHeader(state);
-  if (event === 'NAME_CHANGED' || event === 'ANSWER_RECORDED' || event === 'STREAK_UPDATED') return;
+  if (event === 'ANSWER_RECORDED' || event === 'STREAK_UPDATED') return;
 
   cancelGradeChange();
   if (state.currentScreen !== 'screen-exercise-room') {
@@ -38,13 +38,9 @@ function handleStateChange(state, event) {
   renderer.navigateScreen(state.currentScreen);
   renderer.renderCurriculumStatus();
 
-  if (state.activeLesson && state.currentScreen !== 'screen-exercise-room') {
-    restoreLesson(state, request);
-    return;
-  }
   if (state.currentScreen === 'screen-badges') renderer.renderBadges();
   if (!curriculumScreens.has(state.currentScreen)) {
-    if (state.currentScreen !== 'screen-exercise-room') {
+    if (state.isLoggedIn && state.currentScreen !== 'screen-exercise-room') {
       store.fetchGradeData(state.studentGrade).catch(() => {});
     }
     return;
@@ -69,32 +65,6 @@ function handleStateChange(state, event) {
   });
 }
 
-async function restoreLesson(state, request) {
-  renderer.renderCurriculumStatus('Đang mở lại bài của em…');
-  try {
-    const data = await store.fetchGradeData(state.studentGrade);
-    if (request !== curriculumRequest) return;
-    currentGradeData = data;
-    const saved = store.getLessonProgress(data, state.activeLesson);
-    if (saved && !store.canStartLesson(data.subjects[saved.subjectKey], saved.lessonId)) {
-      store.openSubject(saved.subjectKey);
-      renderer.renderGradeNotice(lockedNotice(data.subjects[saved.subjectKey]));
-      return;
-    }
-    const session = saved && quizEngine.startQuiz(state.activeLesson, data);
-    if (!session) {
-      store.setScreen('screen-practice-hub');
-      renderer.renderCurriculumStatus('Bài đã thay đổi. Em hãy chọn lại bài nhé.');
-      return;
-    }
-    showQuiz(session, true);
-  } catch (error) {
-    if (request !== curriculumRequest) return;
-    console.error(error);
-    renderer.renderCurriculumStatus('Chưa thể mở lại bài. Em thử tải lại nhé.', true);
-  }
-}
-
 function renderCurriculum(state, data) {
   if (state.currentScreen === 'screen-subject-detail') renderer.renderSubjectDetail(state, data);
   if (state.currentScreen === 'screen-practice-hub') renderer.renderPracticeHub(state, data);
@@ -115,6 +85,7 @@ function lockedNotice(subject) {
 
 async function changeGrade(grade) {
   const state = store.getState();
+  if (document.getElementById('start-form').inert) return;
   cancelGradeChange();
   if (![3, 4, 5].includes(grade) || grade === state.studentGrade) return;
   const request = gradeRequest;
@@ -358,13 +329,9 @@ function setupEventDelegation() {
         break;
       }
 
-      case 'login': {
-        store.login();
-        break;
-      }
-
       case 'logout': {
         store.logout();
+        document.getElementById('student-name').focus();
         break;
       }
 
@@ -540,35 +507,35 @@ function setupEventDelegation() {
   });
 }
 
-/**
- * Setup student name input listener in top header
- */
-function setupStudentNameInput() {
-  const nameInput = document.getElementById('header-student-name-input');
-  if (!nameInput) return;
+function setupStartForm() {
+  const form = document.getElementById('start-form');
+  const input = document.getElementById('student-name');
+  const error = document.getElementById('name-error');
+  const submit = form.querySelector('[type="submit"]');
+  input.value = '';
+  input.addEventListener('input', () => {
+    error.hidden = true;
+    input.removeAttribute('aria-invalid');
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (form.inert || submit.disabled || store.getState().isLoggedIn) return;
+    form.inert = true;
+    const accepted = await store.login(input.value);
+    form.inert = false;
+    if (!accepted) {
+      input.setAttribute('aria-invalid', 'true');
+      error.hidden = false;
+      input.focus();
+      return;
+    }
+    form.reset();
+    input.value = '';
+  });
 
-  let isComposing = false;
-  nameInput.addEventListener('compositionstart', () => {
-    isComposing = true;
-  });
-  nameInput.addEventListener('compositionend', () => {
-    isComposing = false;
-    store.setStudentName(nameInput.value);
-  });
-  nameInput.addEventListener('input', () => {
-    if (!isComposing) {
-      store.setStudentName(nameInput.value);
-    }
-  });
-  nameInput.addEventListener('change', () => {
-    store.setStudentName(nameInput.value);
-  });
-  nameInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      store.setStudentName(nameInput.value);
-      nameInput.blur();
-    }
+  // A browser history restore can otherwise revive a signed-in page.
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) window.location.reload();
   });
 }
 
@@ -582,13 +549,10 @@ function initApp() {
   // Setup Event Delegation, Accessibility Toolbar & Name Input
   setupEventDelegation();
   setupAccessibilityControls();
-  setupStudentNameInput();
+  setupStartForm();
 
   // Apply saved accessibility preferences
   renderer.applyA11ySettings();
-
-  // Update Login Streak
-  store.updateStreak();
 
   handleStateChange(store.getState(), 'INIT');
 }

@@ -508,15 +508,12 @@ export function renderHeader(state) {
   const streakEl = document.getElementById('global-streak');
   if (streakEl) streakEl.textContent = `${state.streakDays} ngày`;
 
-  const nameInput = document.getElementById('header-student-name-input');
-  if (nameInput && document.activeElement !== nameInput) {
-    nameInput.value = state.studentName || '';
-  }
+  document.getElementById('header-student-name').textContent = state.studentName;
 
   const welcomeEl = document.getElementById('home-welcome-text');
   if (welcomeEl) {
     welcomeEl.textContent = state.studentName
-      ? `Chào mừng ${state.studentName} đến với FUNLEARN - Học vui mỗi ngày!`
+      ? `Chào ${state.studentName}!`
       : 'Chào mừng em đến với FUNLEARN - Học vui mỗi ngày!';
   }
 

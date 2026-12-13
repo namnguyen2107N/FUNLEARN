@@ -47,6 +47,7 @@ class QuizSession {
     this.version = gradeData.version;
     this.questions = gradeData.questionBank[this.lessonId];
     this.currentIndex = 0;
+    this.previousAnswers = saved?.previousAnswers ?? 0;
     this.rewards = this.questions.map(() => null); // null = open, 0 = solution revealed
     this.disabledOptions = new Set();
     this.isFinished = false;
@@ -72,7 +73,7 @@ class QuizSession {
     saveSession({
       grade: this.grade, version: this.version, subjectKey: this.lessonInfo.subjectKey,
       lessonId: this.lessonId, updatedAt: Date.now(), currentIndex: this.currentIndex, attempts: this.attempts,
-      rewards: [...this.rewards], isFinished: this.isFinished,
+      previousAnswers: this.previousAnswers, rewards: [...this.rewards], isFinished: this.isFinished,
       selectedChoice: this.selectedChoice, inputValue: this.inputValue,
       disabledOptions: [...this.disabledOptions], matchedPairs: { ...this.matchedPairs },
       activeMatchLeft: this.activeMatchLeft, rightOrder: this.rightOrder
@@ -81,7 +82,7 @@ class QuizSession {
 
   summary() {
     return {
-      starsEarned: this.rewards.reduce((sum, value) => sum + (value ?? 0), 0),
+      starsEarned: this.rewards.slice(this.previousAnswers).reduce((sum, value) => sum + (value ?? 0), 0),
       totalQuestions: this.questions.length,
       correctCount: this.rewards.filter(value => value > 0).length
     };
@@ -284,6 +285,10 @@ class QuizSession {
     const tier = this.attempts;
     if (!tier) return null;
     if (this.isAnswered) {
+      if (this.currentIndex < this.previousAnswers) {
+        return { isCorrect: true, starsEarned: 0, message: this.english
+          ? 'You answered this question correctly last time.' : 'Em đã trả lời đúng câu này ở lần học trước.' };
+      }
       const starsEarned = this.rewards[this.currentIndex];
       if (this.english) return { isCorrect: true, starsEarned, message: `Well done! +${starsEarned} ⭐ for this question.` };
       const praise = tier === 1 ? 'Đúng ngay lần đầu!' : 'Em đã kiên trì tìm ra đáp án đúng!';

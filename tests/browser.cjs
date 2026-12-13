@@ -18,7 +18,7 @@ async function main() {
       : 'https://namnguyen2107n.github.io/FUNLEARN/';
     console.log(root);
     await page.goto(root);
-    assert.match(await page.innerText('#screen-start footer'), /FL-20261213\.4/);
+    assert.match(await page.innerText('#screen-start footer'), /FL-20261213\.5/);
 
     const click = selector => page.locator(selector).click();
     const action = name => click('[data-action=' + name + ']:visible');
@@ -39,12 +39,34 @@ async function main() {
         path: path.join(process.env.EVIDENCE, name + '.png'), fullPage: true, animations: 'disabled'
       });
     };
-    const run = () => page.evaluate(() => {
-      const data = JSON.parse(localStorage.getItem('funlearn_app_state_v3'));
+    const run = () => page.evaluate(async () => {
+      const data = (await import('./js/store.js')).getState();
       return data.sessions[data.activeLesson];
     });
+    const login = async (g = 3, name = 'Nguyễn Minh Anh') => {
+      await page.waitForSelector('#screen-start:visible');
+      assert.equal(await page.inputValue('#student-name'), '');
+      assert.equal(await page.isVisible('#global-app-header'), false);
+      await page.fill('#student-name', name);
+      if (g !== 3) {
+        await click('#grade-card-' + g);
+        await page.waitForSelector('#grade-card-' + g + '[aria-checked=true]');
+      }
+      await page.press('#student-name', 'Enter');
+      await page.waitForSelector('#screen-home:visible');
+      assert.equal(await read('global-stars'), '0');
+      assert.equal(await read('header-student-name'), name.trim().replace(/\s+/g, ' '));
+    };
     const noOverflow = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    const reload = async () => { await page.reload(); await page.waitForSelector('#ex-prompt:visible'); };
+    const reload = async () => {
+      const { grade, lessonId } = await run();
+      await page.reload();
+      await login(grade);
+      await action('open-skills');
+      await start(lessonId);
+      assert.equal(await read('global-stars'), '0');
+      assert.match(await read('run-stars'), /0 ⭐/);
+    };
     const first = 'toan-g3-w1';
     const available = async container => {
       await page.waitForSelector('#' + container + ' button:visible');
@@ -53,17 +75,31 @@ async function main() {
     };
     const seedHistory = async ids => {
       // Returning learner fixture, isolated in this test's browser context.
+      const g = Number(await page.getAttribute('#global-app-header [aria-pressed=true][data-grade]', 'data-grade'));
       await page.evaluate(completed => {
-        const key = 'funlearn_app_state_v3';
+        const key = Object.keys(localStorage).find(k => k.startsWith('funlearn_progress_v4_'));
         const state = JSON.parse(localStorage.getItem(key));
         state.completedLessons.push(...completed);
         localStorage.setItem(key, JSON.stringify(state));
       }, ids);
       await page.reload();
+      await login(g);
     };
     await page.goto(root + 'prototype_math_and_learn.html');
     await page.waitForURL(root + 'index.html');
-    await action('login');
+    await page.evaluate(() => localStorage.setItem('funlearn_app_state_v3', JSON.stringify({
+      studentName: 'Nguyễn Minh Anh', isLoggedIn: true, stars: 999, activeLesson: 'toan-g3-w2'
+    })));
+    await page.reload();
+    for (const invalid of ['', '   ', 'An', '123 456']) {
+      await page.fill('#student-name', invalid);
+      await action('login');
+      await page.waitForSelector('#name-error:visible');
+      assert.ok(await page.isVisible('#screen-start'));
+    }
+    await page.reload();
+    await login(3, '  Nguyễn   Minh Anh  ');
+    console.log('Start, name validation and zero stars on legacy login passed.');
     await click('[data-subject=toan]');
     assert.deepEqual(await available('subpage-lessons-list'), [first]);
     assert.equal(await page.locator('#subpage-lessons-list button:disabled').count(), 4);
@@ -105,14 +141,16 @@ async function main() {
     assert.equal(await page.inputValue('#ex-input-field'), '120');
     assert.equal((await run()).attempts, 1);
     await enter('123');
-    await reload();
-    assert.ok(await page.isDisabled('#ex-input-field'));
     assert.equal(await read('global-stars'), '5');
+    await reload();
+    assert.doesNotMatch(await read('ex-feedback-box'), /\+5/);
+    assert.ok(await page.isDisabled('#ex-input-field'));
+    assert.equal(await read('global-stars'), '0');
     await home();
     await action('open-practice');
     await start(first);
     assert.ok(await page.isDisabled('#ex-input-field'));
-    assert.equal(await read('global-stars'), '5');
+    assert.equal(await read('global-stars'), '0');
     console.log('TC05, TC06, TC10, TC11 passed');
 
     await next();
@@ -130,20 +168,19 @@ async function main() {
     await next();
     await choose('T');
     await next();
-    assert.equal(await read('completion-stars-earned'), '+25 ⭐');
+    assert.equal(await read('completion-stars-earned'), '+20 ⭐');
     assert.equal(await read('completion-correct-rate'), '3/4');
-    assert.equal(await read('global-stars'), '25');
+    assert.equal(await read('global-stars'), '20');
     await shot('tong-ket');
-    await reload();
-    assert.equal(await read('completion-stars-earned'), '+25 ⭐');
+    assert.equal(await read('completion-stars-earned'), '+20 ⭐');
     await action('restart-lesson');
-    assert.equal(await read('global-stars'), '25');
+    assert.equal(await read('global-stars'), '20');
     assert.match(await read('run-stars'), /0 ⭐/);
     await choose('B');
     await next();
     await enter('100');
     await reload();
-    assert.equal(await read('global-stars'), '35');
+    assert.equal(await read('global-stars'), '0');
     assert.equal((await run()).attempts, 1);
     assert.equal(await read('ex-counter-label'), 'Câu 2 / 4');
     await shot('khoi-phuc');
@@ -299,6 +336,7 @@ async function main() {
     await click('#a11y-toggle-motion');
     await page.reload();
     await page.waitForSelector('body.text-large.reduce-motion');
+    await login(5);
     await action('open-practice');
     await page.waitForSelector('#practice-hub-dynamic-cards button');
     await page.route('**/grade4.json*', route => route.fulfill({ json: { grade: 5 } }), { times: 1 });
@@ -312,15 +350,14 @@ async function main() {
     await home();
     await click('[data-subject=tieng-anh]');
     await start('eng-g4-u1');
-    const held = Promise.withResolvers();
+    const held = page.waitForRequest('**/grade3.json*');
     const release = Promise.withResolvers();
     await page.route('**/grade3.json*', async route => {
-      held.resolve();
       await release.promise;
       await route.continue();
     }, { times: 1 });
     await click('#btn-grade-3');
-    await held.promise;
+    await held;
     assert.equal((await run()).grade, 4);
     const response = page.waitForResponse('**/grade3.json*');
     await grade(5);
@@ -331,7 +368,7 @@ async function main() {
     console.log('Out-of-order loading and completed lesson protection passed.');
     // A pre-update session may point directly at a lesson beyond the first gap.
     await page.evaluate(() => {
-      const key = 'funlearn_app_state_v3';
+      const key = Object.keys(localStorage).find(k => k.startsWith('funlearn_progress_v4_'));
       const state = JSON.parse(localStorage.getItem(key));
       state.studentGrade = 4;
       state.activeLesson = 'toan-g4-w5';
@@ -340,10 +377,23 @@ async function main() {
       localStorage.setItem(key, JSON.stringify(state));
     });
     await page.reload();
+    await login(4);
+    await click('[data-subject=toan]');
     assert.deepEqual(await available('subpage-lessons-list'), ['toan-g4-w1']);
-    assert.match(await read('grade-notice'), /đang khóa.*Tuần 01/);
-    assert.ok(await page.evaluate(() => JSON.parse(localStorage.getItem('funlearn_app_state_v3')).sessions['toan-g4-w5']));
-    console.log('Locked session restore preserved the prior run.');
+    assert.ok(await page.evaluate(async () => (await import('./js/store.js')).getState().sessions['toan-g4-w5']));
+    await action('logout');
+    await login(3, 'Trần Minh Châu');
+    await click('[data-subject=toan]');
+    assert.deepEqual(await available('subpage-lessons-list'), [first]);
+    await start(first);
+    await choose('B');
+    assert.equal(await read('global-stars'), '10');
+    await home();
+    await action('logout');
+    await login();
+    await click('[data-subject=toan]');
+    assert.deepEqual(await available('subpage-lessons-list'), [first, 'toan-g3-w2']);
+    console.log('Progress isolation, changing learners, stars and re-entry passed.');
     assert.deepEqual(errors, []);
     console.log('Mobile, fractions, Vietnamese capitalization, English, badges passed.');
   } finally {

@@ -58,14 +58,16 @@ FUNLEARN/
 
 ## 3. Bản dành cho học sinh
 
-Bản FL-20261213.4 sử dụng `index.html`. Đường dẫn cũ `prototype_math_and_learn.html` chuyển đến đây. Hai tệp cũ `app.js` và `style.css` không được tải. Bản học sinh không mở cổng phụ huynh, nhập đề, đặt lại dữ liệu hoặc báo cáo nâng cao.
+Bản FL-20261213.5 sử dụng `index.html`. Đường dẫn cũ `prototype_math_and_learn.html` chuyển đến đây. Hai tệp cũ `app.js` và `style.css` không được tải. Bản học sinh không mở cổng phụ huynh, nhập đề, đặt lại dữ liệu hoặc báo cáo nâng cao.
 
+- Mỗi lần mở hoặc tải lại trang, học sinh nhập họ và tên ở trang Start, chọn khối và bắt đầu với 0 sao. Nút Đổi người học đưa về Start. Chỉ trả lời đúng mới cộng sao. Mở lại bài dở giữ các câu đã làm nhưng không cộng lại sao.
+- Tiến trình lưu theo họ tên trong trình duyệt bằng khóa SHA-256 trên HTTPS hoặc localhost. Hai học sinh nhập cùng họ tên sẽ dùng chung tiến trình trên cùng trình duyệt. Đây không phải cơ chế xác thực. Bản cũ có họ tên trùng sẽ được đọc khi chưa có hồ sơ mới. Dữ liệu cũ không có tên vẫn được giữ riêng.
 - Mỗi môn ở từng khối mở từ bài đầu tiên. Hoàn thành câu cuối và xác nhận kết thúc bài để mở thêm đúng một bài. Luyện lại không khóa các bài đã mở. Luyện tập gợi ý bài chưa hoàn thành đầu tiên. Khi đã hoàn thành cả môn, em có thể ôn lại từ đầu.
-- Hồ sơ cũ giữ sao, huy hiệu và lượt đã làm. Chỉ các bài hoàn thành liên tiếp từ đầu được tính vào thứ tự mở khóa. Bài từng làm vượt thứ tự cần hoàn thành lại khi đến lượt.
+- Chỉ các bài hoàn thành liên tiếp từ đầu được tính vào thứ tự mở khóa. Bài từng làm vượt thứ tự cần hoàn thành lại khi đến lượt.
 - Mỗi bài giữ lượt gần nhất trong trình duyệt. Đổi khối trong phòng bài tập hoặc phần ghi nhớ sẽ tìm bài cùng môn theo `topicId` và `relatedTopics`. Nếu có nhiều bài phù hợp đã mở, ưu tiên lượt dở gần nhất. Khi không có bài phù hợp đã mở, trang mở danh sách của đúng môn. Nếu tải lỗi, giữ lớp hiện tại để em thử lại.
 - Phần bài tập Tiếng Anh dùng tiếng Anh từ đề bài đến phản hồi và lời giải. Thanh điều hướng chung dùng tiếng Việt.
 - Đúng ngay lần đầu nhận 10 sao, đúng sau khi thử lại nhận 5 sao, xem lời giải sau ba lần sai nhận 0 sao. Dữ liệu trống hoặc sai định dạng không tính lượt.
-- Luyện lại sau khi hoàn thành bắt đầu lượt mới từ 0 sao. Tổng tích lũy và huy hiệu vẫn giữ. Tiến trình hiển thị theo từng bài của khối đang chọn. Đổi tên hiển thị không tạo hồ sơ mới.
+- Luyện lại sau khi hoàn thành bắt đầu lượt mới từ 0 sao. Tổng sao trong lần truy cập hiện tại vẫn giữ. Huy hiệu Ngôi Sao tính theo lần truy cập, các huy hiệu về tiến trình vẫn theo hồ sơ.
 - Dữ liệu chỉ có trên cùng trình duyệt, thiết bị và địa chỉ trang. Không có đồng bộ tài khoản. Nên dùng một thẻ trình duyệt cho mỗi phiên.
 
 ## 4. Chạy và kiểm thử

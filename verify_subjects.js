@@ -6,6 +6,11 @@ async function test() {
   const store = await import('./js/store.js');
   const sample = require('./data/grade3.json').subjects.toan;
   const legacy = await import('./js/store.js?legacy');
+  assert.equal(await store.login('   '), false);
+  assert.equal(await store.login('Minh'), false);
+  assert.equal(await store.login('Nguyễn   Văn An'), true);
+  assert.equal(store.getState().studentName, 'Nguyễn Văn An');
+  await legacy.login('Nguyễn Minh Anh');
   const old = legacy.getState();
   old.completedLessons.push(sample.lessons[1].id);
   assert.equal(legacy.canStartLesson(sample, sample.lessons[1].id), false);

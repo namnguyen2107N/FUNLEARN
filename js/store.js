@@ -6,7 +6,8 @@
  * ========================================================
  */
 
-const STORAGE_KEY = 'funlearn_app_state_v3';
+const LEGACY_KEY = 'funlearn_app_state_v3';
+let progressKey = null;
 
 // In-memory cache for lazy-loaded grade JSON data
 const gradeDataCache = new Map();
@@ -63,7 +64,6 @@ function createHistory() {
     totalCorrect: 0,
     firstTryCorrect: 0,
     firstAttempts: 0,
-    stars: 0,
     bySubject: {
       toan: { correct: 0, total: 0 },
       'tieng-viet': { correct: 0, total: 0 },
@@ -93,25 +93,39 @@ function createInitialState() {
   };
 }
 
-// Load persisted state from localStorage
-function loadPersistedState() {
+// A visit starts signed out. Only load progress once the learner provides a name.
+function normalizeName(value) {
+  return String(value ?? '').normalize('NFC').trim().replace(/\s+/gu, ' ');
+}
+
+function nameKey(name) {
+  return normalizeName(name).toLocaleLowerCase('vi');
+}
+
+function loadProgress(key, name) {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return createInitialState();
+    let saved = localStorage.getItem(key);
+    if (!saved) {
+      const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) || 'null');
+      if (nameKey(legacy?.studentName) !== nameKey(name)) return {};
+      saved = JSON.stringify(legacy);
+    }
     const parsed = JSON.parse(saved);
     const initial = createInitialState();
-    const cleanedName = /^Khối Lớp [345]$/.test(parsed.studentName || '') ? '' : (parsed.studentName || '');
+    const sessions = {};
+    for (const [id, run] of Object.entries(parsed.sessions ?? {})) {
+      if (!Array.isArray(run?.rewards)) continue;
+      // Keep correctness and resume position. Old answers never earn stars again.
+      const previousAnswers = run.rewards.filter(value => value !== null).length;
+      sessions[id] = { ...run, previousAnswers };
+    }
     return {
-      ...initial,
-      ...parsed,
-      studentGrade: [3, 4, 5].includes(Number(parsed.studentGrade)) ? Number(parsed.studentGrade) : 3,
-      currentScreen: parsed.isLoggedIn ? 'screen-home' : 'screen-start',
-      studentName: cleanedName,
+      sessions,
+      streakDays: parsed.streakDays ?? initial.streakDays,
+      lastVisitDate: parsed.lastVisitDate ?? initial.lastVisitDate,
       completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons.filter(id => typeof id === 'string') : [],
       orderedLessons: parsed.orderedLessons && typeof parsed.orderedLessons === 'object' && !Array.isArray(parsed.orderedLessons) ? parsed.orderedLessons : {},
       historyByGrade: parsed.historyByGrade ?? {},
-      sessions: parsed.sessions && typeof parsed.sessions === 'object' ? parsed.sessions : {},
-      activeLesson: parsed.isLoggedIn && typeof parsed.activeLesson === 'string' ? parsed.activeLesson : null,
       history: {
         ...initial.history,
         ...parsed.history,
@@ -119,30 +133,18 @@ function loadPersistedState() {
       }
     };
   } catch (e) {
-    console.warn('[Store] Could not read localStorage, fallback to initial state', e);
-    return createInitialState();
+    console.warn('[Store] Could not read progress', e);
+    return {};
   }
 }
 
-// Save state to localStorage
 function saveStateToStorage(state) {
+  if (!state.isLoggedIn || !progressKey) return;
   try {
-    const toSave = {
-      isLoggedIn: state.isLoggedIn,
-      studentGrade: state.studentGrade,
-      studentName: state.studentName,
-      studentAvatar: state.studentAvatar,
-      stars: state.stars,
-      streakDays: state.streakDays,
-      lastVisitDate: state.lastVisitDate,
-      completedLessons: state.completedLessons,
-      orderedLessons: state.orderedLessons,
-      sessions: state.sessions,
-      activeLesson: state.activeLesson,
-      history: state.history,
-      historyByGrade: state.historyByGrade
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+    const { streakDays, lastVisitDate, completedLessons, orderedLessons, sessions, history, historyByGrade } = state;
+    localStorage.setItem(progressKey, JSON.stringify({
+      streakDays, lastVisitDate, completedLessons, orderedLessons, sessions, history, historyByGrade
+    }));
   } catch (e) {
     const notice = globalThis.document?.getElementById('storage-warning');
     if (notice) notice.hidden = false;
@@ -151,7 +153,7 @@ function saveStateToStorage(state) {
 }
 
 // Internal State & Subscribers
-let state = loadPersistedState();
+let state = createInitialState();
 const listeners = new Set();
 
 /**
@@ -257,31 +259,40 @@ export function setGrade(gradeNum, { screen = state.currentScreen, subjectKey = 
   notify('GRADE_CHANGED', { grade: g });
 }
 
-/**
- * Update student display name
- * @param {string} name
- */
-export function setStudentName(name) {
-  const normalized = String(name || '').trim().slice(0, 30);
-  if (state.studentName === normalized) return;
-  state.studentName = normalized;
-  notify('NAME_CHANGED', { studentName: normalized });
-}
+export async function login(value) {
+  const name = normalizeName(value);
+  if (state.isLoggedIn || name.length > 60 ||
+      !/^\p{L}[\p{L}\p{M}'’-]*(?: \p{L}[\p{L}\p{M}'’-]*)+$/u.test(name)) return false;
 
-export function login() {
-  state.isLoggedIn = true;
-  state.currentScreen = 'screen-home';
+  let progress = {};
+  try {
+    // Use a local lookup key so full names are not written to browser storage.
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nameKey(name)));
+    progressKey = 'funlearn_progress_v4_' + Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('');
+    progress = loadProgress(progressKey, name);
+  } catch {
+    progressKey = null;
+    const warning = globalThis.document?.getElementById('storage-warning');
+    if (warning) warning.hidden = false;
+  }
+  state = {
+    ...createInitialState(), ...progress,
+    studentGrade: state.studentGrade, studentAvatar: state.studentAvatar,
+    studentName: name, isLoggedIn: true, currentScreen: 'screen-home'
+  };
+  updateStreak();
   notify('AUTH_LOGIN');
+  return true;
 }
 
 export function logout() {
-  state.activeLesson = null;
-  state.isLoggedIn = false;
-  state.currentScreen = 'screen-start';
+  progressKey = null;
+  state = createInitialState();
   notify('AUTH_LOGOUT');
 }
 
 export function setScreen(screenId) {
+  if (!state.isLoggedIn) return;
   if (screenId !== 'screen-exercise-room') state.activeLesson = null;
   state.currentScreen = screenId;
   notify('SCREEN_CHANGED', { screenId });
@@ -295,7 +306,7 @@ export function openSubject(subjectKey) {
 // Store the reward and the corresponding question state in one localStorage write.
 export function saveSession(snapshot, course, answer = null) {
   const { grade, lessonId, subjectKey, isFinished } = snapshot;
-  if (grade !== state.studentGrade || !canStartLesson(course, lessonId)) return;
+  if (!state.isLoggedIn || grade !== state.studentGrade || !canStartLesson(course, lessonId)) return;
   state.activeLesson = lessonId;
   state.activeSubject = subjectKey;
   state.sessions[lessonId] = snapshot;
@@ -324,10 +335,9 @@ export function saveSession(snapshot, course, answer = null) {
       history.totalCorrect++;
       subject.correct++;
       if (firstTry) history.firstTryCorrect++;
-      history.stars += starsEarned;
     }
   }
-  state.stars += starsEarned;
+  if (isCorrect) state.stars += starsEarned;
   notify('ANSWER_RECORDED');
 }
 
@@ -352,7 +362,7 @@ export function getBadgesStatus() {
       target: 30,
       current: Math.min(starsCount, 30),
       isUnlocked: starsCount >= 30,
-      conditionText: 'Tích lũy 30 ⭐ học tập',
+      conditionText: 'Đạt 30 ⭐ trong lần học này',
       progressText: `${Math.min(starsCount, 30)}/30 ⭐`
     },
     {

@@ -12,7 +12,15 @@ async function main() {
     page.on('pageerror', e => errors.push(e.message));
     const root = 'http://127.0.0.1:' + server.address().port + '/';
     await page.goto(root);
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 850 });
+      await page.click('[data-action=login]');
+      await page.waitForSelector('#name-error:visible');
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    await page.fill('#student-name', 'Nguyễn Minh Anh');
     await page.click('[data-action=login]');
+    await page.waitForSelector('#screen-home:visible');
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 850 });
       await page.evaluate(async () => {
@@ -43,10 +51,12 @@ async function main() {
     // An isolated returning learner can open every lesson for layout checks.
     const completed = [3, 4, 5].flatMap(g => Object.keys(require('../data/grade' + g + '.json').questionBank));
     await page.addInitScript(ids => {
-      localStorage.setItem('funlearn_app_state_v3', JSON.stringify({ completedLessons: ids }));
+      localStorage.setItem('funlearn_app_state_v3', JSON.stringify({ studentName: 'Trần Minh Châu', completedLessons: ids }));
     }, completed);
     await page.goto(root);
+    await page.fill('#student-name', 'Trần Minh Châu');
     await page.click('[data-action=login]');
+    await page.waitForSelector('#screen-home:visible');
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 850 });
       const result = await page.evaluate(async () => {
