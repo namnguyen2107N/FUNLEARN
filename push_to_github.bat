@@ -9,18 +9,32 @@ echo Đang đẩy nhánh main và master lên https://github.com/namnguyen2107N/
 echo (Nếu trình duyệt bật lên cửa sổ GitHub, vui lòng nhấn "Authorize" để xác nhận)
 echo.
 
-git push -u origin main master
+cd /d "%~dp0" || exit /b 1
+git symbolic-ref --quiet --short HEAD | findstr /x "main" >nul
+if errorlevel 1 (
+    echo Vui lòng chuyển sang nhánh main trước khi xuất bản.
+    pause
+    exit /b 1
+)
+for /f "delims=" %%F in ('git status --porcelain') do (
+    echo Vẫn còn thay đổi chưa commit. Hãy kiểm tra và commit trước khi xuất bản.
+    pause
+    exit /b 1
+)
+git push --atomic origin main:main main:master
 
-echo.
-if %ERRORLEVEL% equ 0 (
+if not errorlevel 1 (
     echo ============================================================
-    echo [THÀNH CÔNG] Toàn bộ mã nguồn đã được cập nhật lên GitHub!
+    echo [THÀNH CÔNG] Đã cập nhật main và master. Chờ GitHub Pages triển khai.
+    echo https://namnguyen2107n.github.io/FUNLEARN/
     echo ============================================================
 ) else (
     echo ============================================================
     echo [LƯU Ý] Quá trình đẩy mã nguồn chưa hoàn tất.
     echo Vui lòng đảm bảo bạn đã đăng nhập tài khoản GitHub có quyền truy cập repo này.
     echo ============================================================
+    pause
+    exit /b 1
 )
 echo.
 pause

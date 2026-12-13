@@ -87,11 +87,11 @@ node verify_subjects.js
 
 ## 🚀 5. Triển khai lên GitHub Pages
 
-1. Đưa toàn bộ thư mục `FUNLEARN` lên kho lưu trữ GitHub của bạn.
-2. Vào **Settings** > **Pages** > Chọn Branch `main` (hoặc `master`), thư mục `/(root)`.
-3. Bấm **Save**. Website sẽ hoạt động ngay lập tức tại địa chỉ:
-   `https://<ten-tai-khoan>.github.io/<ten-repo>/`
-*(Mọi đường dẫn gọi API tải JSON đều sử dụng đường dẫn tương đối `./data/grade*.json` nên website chạy hoàn hảo cả ở domain gốc lẫn subfolder).*
+Kho này xuất bản [FUNLEARN](https://namnguyen2107n.github.io/FUNLEARN/) từ thư mục gốc của nhánh `master`. Đẩy riêng `main` sẽ không cập nhật trang học.
+
+1. Trên `main`, cập nhật mã phiên bản ở chân trang, các đường dẫn CSS, JS trong `index.html` và kiểm tra phiên bản trong `tests/browser.cjs`. Chạy kiểm thử rồi commit.
+2. Chạy `push_to_github.bat` trên Windows hoặc `git push --atomic origin main:main main:master`. Git sẽ dừng nếu một nhánh có thay đổi chưa tích hợp.
+3. Chờ đợt triển khai GitHub Pages hoàn tất. Chạy `node tests/browser.cjs --pages` để kiểm tra đường dẫn công khai và các luồng học trên phiên trình duyệt riêng.
 
 ---
 

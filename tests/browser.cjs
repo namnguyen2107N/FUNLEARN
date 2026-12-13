@@ -5,17 +5,20 @@ const preview = require('../preview.cjs');
 
 async function main() {
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' });
-  const server = preview();
+  const server = process.argv.includes('--pages') ? null : preview();
   try {
-    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    if (server) await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     console.log(browser.version());
     const errors = [];
     const page = await browser.newPage({ viewport: { width: 1280, height: 960 }, reducedMotion: 'reduce' });
-    page.setDefaultTimeout(5000);
+    page.setDefaultTimeout(server ? 5000 : 15000);
     page.on('pageerror', err => errors.push(err.message));
     page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
-    // Serve the working tree at a subpath, without contacting a live site.
-    const root = 'http://127.0.0.1:' + server.address().port + '/Learnchill/';
+    const root = server ? 'http://127.0.0.1:' + server.address().port + '/Learnchill/'
+      : 'https://namnguyen2107n.github.io/FUNLEARN/';
+    console.log(root);
+    await page.goto(root);
+    assert.match(await page.innerText('#screen-start footer'), /FL-20261213\.2/);
 
     const click = selector => page.locator(selector).click();
     const action = name => click('[data-action=' + name + ']:visible');
@@ -201,7 +204,7 @@ async function main() {
     await page.waitForSelector('body.text-large.reduce-motion');
     await action('open-practice');
     await page.waitForSelector('#practice-hub-dynamic-cards button');
-    await page.route('**/grade4.json', route => route.fulfill({ json: { grade: 5 } }), { times: 1 });
+    await page.route('**/grade4.json*', route => route.fulfill({ json: { grade: 5 } }), { times: 1 });
     await grade(4);
     await page.waitForSelector('[data-action=retry-curriculum]:visible');
     assert.equal(await page.locator('#practice-hub-dynamic-cards button').count(), 0);
@@ -213,7 +216,7 @@ async function main() {
     assert.deepEqual(errors, []);
     console.log('Mobile, fractions, Vietnamese capitalization, English, badges passed.');
   } finally {
-    server.close();
+    server?.close();
     await browser.close();
   }
 }

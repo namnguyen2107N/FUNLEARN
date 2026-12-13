@@ -29,7 +29,9 @@ export async function fetchGradeData(grade) {
 }
 
 async function loadGradeData(grade) {
-  const response = await fetch(new URL(`../data/grade${grade}.json`, import.meta.url));
+  const url = new URL(`../data/grade${grade}.json`, import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  const response = await fetch(url);
   if (!response.ok) {
     throw new Error(`Failed to load grade ${grade}: HTTP ${response.status}`);
   }
