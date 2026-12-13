@@ -18,7 +18,8 @@ async function main() {
       : 'https://namnguyen2107n.github.io/FUNLEARN/';
     console.log(root);
     await page.goto(root);
-    assert.match(await page.innerText('#screen-start footer'), /FL-20261213\.5/);
+    assert.equal(await page.innerText('#screen-start footer'), 'FUNLEARN - Học vui mỗi ngày');
+    assert.doesNotMatch(await page.innerText('#start-form'), /Mỗi lần vào học/);
 
     const click = selector => page.locator(selector).click();
     const action = name => click('[data-action=' + name + ']:visible');
