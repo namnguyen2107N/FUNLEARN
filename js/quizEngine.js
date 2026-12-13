@@ -10,7 +10,7 @@
  * ========================================================
  */
 
-import { saveSession, getLessonProgress } from './store.js';
+import { saveSession, getLessonProgress, canStartLesson } from './store.js';
 
 const numberPattern = /^[+-]?(?:\d+|\d{1,3}(?:\s\d{3})+)(?:[.,]\d+)?$/;
 const fractionPattern = /^[+-]?\d+\s*\/\s*0*[1-9]\d*$/;
@@ -40,6 +40,7 @@ export function normalizeInputAnswer(raw) {
 class QuizSession {
   constructor(lessonInfo, gradeData, saved) {
     this.lessonId = lessonInfo.id;
+    this.course = gradeData.subjects[lessonInfo.subjectKey];
     this.lessonInfo = lessonInfo;
     this.english = lessonInfo.subjectKey === 'tieng-anh';
     this.grade = gradeData.grade;
@@ -75,7 +76,7 @@ class QuizSession {
       selectedChoice: this.selectedChoice, inputValue: this.inputValue,
       disabledOptions: [...this.disabledOptions], matchedPairs: { ...this.matchedPairs },
       activeMatchLeft: this.activeMatchLeft, rightOrder: this.rightOrder
-    }, answer);
+    }, this.course, answer);
   }
 
   summary() {
@@ -317,11 +318,11 @@ class QuizSession {
 let activeSession = null;
 
 export function startQuiz(lessonId, gradeData, restart = false) {
-  activeSession = null;
   if (!gradeData?.questionBank[lessonId]?.length) return null;
   for (const [subjectKey, sub] of Object.entries(gradeData.subjects)) {
     const lesson = sub.lessons.find(item => item.id === lessonId);
     if (!lesson) continue;
+    if (!canStartLesson(sub, lessonId)) return null;
     const info = { ...lesson, grade: gradeData.grade, subjectKey, subjectTitle: sub.title, icon: sub.icon };
     const saved = restart ? null : getLessonProgress(gradeData, lessonId);
     activeSession = new QuizSession(info, gradeData, saved);

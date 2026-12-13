@@ -12,7 +12,7 @@
  */
 
 import { inputFormat } from './quizEngine.js';
-import { getBadgesStatus, getLessonProgress } from './store.js';
+import { getBadgesStatus, getLessonProgress, lessonPath, canStartLesson } from './store.js';
 
 const SCREENS = [
   'screen-start',
@@ -461,7 +461,7 @@ export function closeSummaryModal() {
  * Render Lesson Completion Celebration Modal
  * @param {object} param0
  */
-export function renderCompletionModal({ starsEarned, totalQuestions, correctCount }, restoring = false) {
+export function renderCompletionModal({ starsEarned, totalQuestions, correctCount }, restoring = false, next = null) {
   const modal = document.getElementById('modal-completion');
   if (!modal) return;
 
@@ -481,6 +481,9 @@ export function renderCompletionModal({ starsEarned, totalQuestions, correctCoun
     rateEl.textContent = `${correctCount}/${totalQuestions}`;
   }
 
+  const nextButton = modal.querySelector('[data-action="next-lesson"]');
+  nextButton.hidden = !next;
+  nextButton.textContent = next ? `Học bài tiếp theo · ${next.code} ➔` : '';
   if (!modal.open) modal.showModal();
 
   // Shoot confetti celebration
@@ -599,12 +602,13 @@ export function renderSubjectDetail(state, gradeData) {
 
   const fragment = document.createDocumentFragment();
 
-  (sub.lessons || []).forEach(les => {
+  sub.lessons.forEach((les, index) => {
     const run = getLessonProgress(gradeData, les.id);
-    const isCompleted = run ? run.isFinished : state.completedLessons.includes(les.id);
+    const unlocked = canStartLesson(sub, les.id);
+    const isCompleted = index < lessonPath(sub).count && (!run || run.isFinished);
     const card = document.createElement('div');
 
-    if (isCompleted) {
+    if (unlocked && isCompleted) {
       card.className = 'clay-card-nested p-5 border-l-6 border-l-emerald-500 bg-white flex flex-wrap items-center justify-between gap-3';
 
       const left = document.createElement('div');
@@ -631,7 +635,7 @@ export function renderSubjectDetail(state, gradeData) {
 
       right.append(retryBtn, checkIcon);
       card.append(left, right);
-    } else if (les.status === 'ready' || les.status === 'in_progress') {
+    } else if (unlocked) {
       card.className = 'clay-card p-5 border-2 border-[#62C9F3] bg-sky-50/50 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm';
 
       const left = document.createElement('div');
@@ -650,14 +654,14 @@ export function renderSubjectDetail(state, gradeData) {
       startBtn.dataset.lessonId = les.id;
 
       const spanText = document.createElement('span');
-      spanText.textContent = run ? 'TIẾP TỤC' : 'BẮT ĐẦU';
+      spanText.textContent = run?.isFinished ? 'LÀM LẠI ĐỂ MỞ BÀI SAU' : (run ? 'TIẾP TỤC' : 'BẮT ĐẦU');
       const spanArrow = document.createElement('span');
       spanArrow.textContent = '➔';
       startBtn.append(spanText, spanArrow);
 
       card.append(left, startBtn);
     } else {
-      card.className = 'clay-card-nested p-5 bg-slate-50 border border-slate-200 opacity-60 flex items-center justify-between';
+      card.className = 'clay-card-nested p-5 bg-slate-50 border border-slate-200 flex flex-wrap gap-3 items-center justify-between';
 
       const left = document.createElement('div');
       left.className = 'flex items-center gap-3';
@@ -669,17 +673,27 @@ export function renderSubjectDetail(state, gradeData) {
       titleH4.textContent = les.lessonTitle || les.title;
       left.append(codeSpan, titleH4);
 
-      const lockIcon = document.createElement('div');
-      lockIcon.className = 'w-10 h-10 rounded-2xl bg-slate-200 text-slate-400 flex items-center justify-center text-base shrink-0';
-      lockIcon.textContent = '🔒';
-
-      card.append(left, lockIcon);
+      card.append(left, lockedButton(sub, index));
     }
 
     fragment.appendChild(card);
   });
 
   container.appendChild(fragment);
+}
+
+function lockedButton(subject, index) {
+  const button = document.createElement('button');
+  button.className = 'lesson-lock';
+  button.disabled = true;
+  button.dataset.lessonId = subject.lessons[index].id;
+  button.textContent = index ? `🔒 Hoàn thành ${subject.lessons[index - 1].code} trước` : '🔒 Chưa sẵn sàng';
+  return button;
+}
+
+function practiceLesson(subject) {
+  const lesson = lessonPath(subject).current ?? subject.lessons[0];
+  return canStartLesson(subject, lesson.id) ? lesson : null;
 }
 
 /**
@@ -703,9 +717,9 @@ export function renderPracticeHub(state, gradeData) {
   if (!gradeData?.subjects) return;
 
   const subjects = gradeData.subjects;
-  const toan = subjects.toan?.lessons?.[0];
-  const tv = subjects['tieng-viet']?.lessons?.[0];
-  const eng = subjects['tieng-anh']?.lessons?.[0];
+  const toan = practiceLesson(subjects.toan);
+  const tv = practiceLesson(subjects['tieng-viet']);
+  const eng = practiceLesson(subjects['tieng-anh']);
 
   const cardsData = [
     { sub: toan, name: `Toán Lớp ${g}`, bg: 'bg-sky-50/70', border: 'border-sky-200', btnColor: 'bg-[#62C9F3]', desc: `Chuyên đề trọng tâm Toán ${g}` },
@@ -768,7 +782,7 @@ export function renderSkills(state, gradeData) {
     heading.className = 'text-xl font-black text-slate-800';
     heading.textContent = `${subject.icon} ${subject.title}`;
     list.appendChild(heading);
-    for (const lesson of subject.lessons) {
+    for (const [index, lesson] of subject.lessons.entries()) {
       const run = getLessonProgress(gradeData, lesson.id);
       const row = document.createElement('div');
       row.className = 'progress-row';
@@ -786,6 +800,11 @@ export function renderSkills(state, gradeData) {
         }
       }
       info.append(title, details);
+      if (!canStartLesson(subject, lesson.id)) {
+        row.append(info, lockedButton(subject, index));
+        list.appendChild(row);
+        continue;
+      }
       const button = document.createElement('button');
       button.className = 'clay-btn';
       button.dataset.action = 'start-lesson';

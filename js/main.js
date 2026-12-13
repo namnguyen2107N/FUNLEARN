@@ -76,6 +76,11 @@ async function restoreLesson(state, request) {
     if (request !== curriculumRequest) return;
     currentGradeData = data;
     const saved = store.getLessonProgress(data, state.activeLesson);
+    if (saved && !store.canStartLesson(data.subjects[saved.subjectKey], saved.lessonId)) {
+      store.openSubject(saved.subjectKey);
+      renderer.renderGradeNotice(lockedNotice(data.subjects[saved.subjectKey]));
+      return;
+    }
     const session = saved && quizEngine.startQuiz(state.activeLesson, data);
     if (!session) {
       store.setScreen('screen-practice-hub');
@@ -101,6 +106,11 @@ function cancelGradeChange() {
   retryGrade = null;
   document.querySelector('[data-action="login"]').disabled = false;
   renderer.renderGradeNotice();
+}
+
+function lockedNotice(subject) {
+  const current = store.lessonPath(subject).current;
+  return current ? `Bài này đang khóa. Em hãy hoàn thành ${current.code} trước nhé.` : 'Bài này chưa sẵn sàng.';
 }
 
 async function changeGrade(grade) {
@@ -139,10 +149,12 @@ async function changeGrade(grade) {
   session?.save();
   const saved = session && document.getElementById('storage-warning').hidden
     ? ` Bài lớp ${state.studentGrade} đã được lưu.` : '';
-  if (!lesson) {
+  if (!lesson || !store.canStartLesson(subject, lesson.id)) {
     renderer.closeSummaryModal();
     store.setGrade(grade, { screen: 'screen-subject-detail', subjectKey });
-    renderer.renderGradeNotice(`Lớp ${grade} chưa có bài cùng chủ đề. Em chọn một bài khác trong môn ${subject.title} nhé.${saved}`);
+    const reason = lesson ? lockedNotice(subject)
+      : `Lớp ${grade} chưa có bài cùng chủ đề. Em chọn một bài khác trong môn ${subject.title} nhé.`;
+    renderer.renderGradeNotice(reason + saved);
   } else {
     const progress = store.getLessonProgress(data, lesson.id);
     if (!session || progress?.isFinished) {
@@ -167,6 +179,10 @@ function openLessonStep1(lessonId) {
   for (const [subjectKey, sub] of Object.entries(currentGradeData.subjects)) {
     const lesson = sub.lessons.find(item => item.id === lessonId);
     if (!lesson) continue;
+    if (!store.canStartLesson(sub, lessonId)) {
+      renderer.renderGradeNotice(lockedNotice(sub));
+      return;
+    }
     pendingLesson = { ...lesson, grade: currentGradeData.grade, subjectKey, subjectTitle: sub.title, icon: sub.icon };
     if (lesson.summaryCard) {
       renderer.renderSummaryModal(pendingLesson, false, store.getLessonProgress(currentGradeData, lessonId));
@@ -196,7 +212,7 @@ function showQuiz(session, restoring = false) {
   store.setScreen('screen-exercise-room');
   renderer.renderQuestionStage(session);
   session.save();
-  if (session.isFinished) renderer.renderCompletionModal(session.summary(), restoring);
+  if (session.isFinished) showCompletion(session, restoring);
 }
 
 /**
@@ -229,6 +245,17 @@ function handleCheckAnswer() {
   renderer.renderFeedback(result, session);
 }
 
+function nextLesson(session) {
+  const course = session.course;
+  const index = course.lessons.findIndex(lesson => lesson.id === session.lessonId);
+  const next = course.lessons[index + 1];
+  return next && store.canStartLesson(course, next.id) ? next : null;
+}
+
+function showCompletion(session, restoring = false) {
+  renderer.renderCompletionModal(session.summary(), restoring, nextLesson(session));
+}
+
 /**
  * Handle moving to next question or ending lesson
  */
@@ -239,7 +266,7 @@ function handleNextQuestion() {
   const res = session.nextQuestion();
   if (!res) return;
   if (res.isDone) {
-    renderer.renderCompletionModal(session.summary());
+    showCompletion(session);
   } else {
     renderer.renderQuestionStage(session);
     session.save();
@@ -446,6 +473,16 @@ function setupEventDelegation() {
       case 'finish-completion-to-home': {
         renderer.closeCompletionModal();
         store.setScreen('screen-home');
+        break;
+      }
+
+      case 'next-lesson': {
+        const session = quizEngine.getActiveSession();
+        const next = session?.isFinished && nextLesson(session);
+        if (!next) return;
+        renderer.closeCompletionModal();
+        store.openSubject(session.lessonInfo.subjectKey);
+        openLessonStep1(next.id);
         break;
       }
 

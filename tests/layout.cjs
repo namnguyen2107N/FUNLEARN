@@ -10,7 +10,42 @@ async function main() {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.goto('http://127.0.0.1:' + server.address().port + '/');
+    const root = 'http://127.0.0.1:' + server.address().port + '/';
+    await page.goto(root);
+    await page.click('[data-action=login]');
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 850 });
+      await page.evaluate(async () => {
+        const renderer = await import('./js/renderer.js');
+        const store = await import('./js/store.js');
+        renderer.saveA11ySettings({ ...renderer.getA11ySettings(), largeFont: innerWidth === 320 });
+        const checkLocks = () => {
+          const locks = document.querySelectorAll('[id^=screen-]:not([hidden]) .lesson-lock');
+          if (!locks.length || document.documentElement.scrollWidth > innerWidth ||
+              [...locks].some(el => el.scrollWidth > el.clientWidth + 2)) {
+            throw Error('Locked lessons at ' + innerWidth);
+          }
+        };
+        for (const grade of [3, 4, 5]) {
+          const data = await store.fetchGradeData(grade);
+          const state = { ...store.getState(), studentGrade: grade };
+          renderer.navigateScreen('screen-analytics');
+          renderer.renderSkills(state, data);
+          checkLocks();
+          renderer.navigateScreen('screen-subject-detail');
+          for (const activeSubject of Object.keys(data.subjects)) {
+            renderer.renderSubjectDetail({ ...state, activeSubject }, data);
+            checkLocks();
+          }
+        }
+      });
+    }
+    // An isolated returning learner can open every lesson for layout checks.
+    const completed = [3, 4, 5].flatMap(g => Object.keys(require('../data/grade' + g + '.json').questionBank));
+    await page.addInitScript(ids => {
+      localStorage.setItem('funlearn_app_state_v3', JSON.stringify({ completedLessons: ids }));
+    }, completed);
+    await page.goto(root);
     await page.click('[data-action=login]');
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 850 });

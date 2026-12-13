@@ -85,6 +85,7 @@ function createInitialState() {
     currentScreen: 'screen-start',
     activeSubject: 'toan',
     completedLessons: [],
+    orderedLessons: {},
     sessions: {},
     activeLesson: null,
     history: createHistory(),
@@ -106,6 +107,8 @@ function loadPersistedState() {
       studentGrade: [3, 4, 5].includes(Number(parsed.studentGrade)) ? Number(parsed.studentGrade) : 3,
       currentScreen: parsed.isLoggedIn ? 'screen-home' : 'screen-start',
       studentName: cleanedName,
+      completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons.filter(id => typeof id === 'string') : [],
+      orderedLessons: parsed.orderedLessons && typeof parsed.orderedLessons === 'object' && !Array.isArray(parsed.orderedLessons) ? parsed.orderedLessons : {},
       historyByGrade: parsed.historyByGrade ?? {},
       sessions: parsed.sessions && typeof parsed.sessions === 'object' ? parsed.sessions : {},
       activeLesson: parsed.isLoggedIn && typeof parsed.activeLesson === 'string' ? parsed.activeLesson : null,
@@ -133,6 +136,7 @@ function saveStateToStorage(state) {
       streakDays: state.streakDays,
       lastVisitDate: state.lastVisitDate,
       completedLessons: state.completedLessons,
+      orderedLessons: state.orderedLessons,
       sessions: state.sessions,
       activeLesson: state.activeLesson,
       history: state.history,
@@ -206,17 +210,37 @@ export function updateStreak() {
   }
 }
 
+// Lesson IDs include the grade and subject. Import only a continuous prefix
+// from older profiles, keeping the full completion history for badges.
+export function lessonPath(subject) {
+  const lessons = subject.lessons;
+  const key = lessons[0].id;
+  const saved = state.orderedLessons[key];
+  const firstGap = lessons.findIndex(({ id }, i) => Array.isArray(saved)
+    ? saved[i] !== id : !state.completedLessons.includes(id));
+  const count = firstGap < 0 ? lessons.length : firstGap;
+  return { key, count, current: lessons[count] };
+}
+
+export function canStartLesson(subject, id) {
+  const index = subject.lessons.findIndex(lesson => lesson.id === id);
+  return index >= 0 && index <= lessonPath(subject).count &&
+    ['ready', 'in_progress'].includes(subject.lessons[index].status);
+}
+
 // Match by subject and explicit curriculum topics, never by week or array index.
 export function findTopicLesson(data, source) {
-  const lessons = data.subjects[source.subjectKey]?.lessons ?? [];
+  const subject = data.subjects[source.subjectKey];
+  const lessons = subject?.lessons ?? [];
   const topics = new Set([source.topicId, ...(source.relatedTopics ?? [])]);
   const matches = lessons.filter(lesson =>
     [lesson.topicId, ...(lesson.relatedTopics ?? [])].some(topic => topics.has(topic))
   );
-  const progress = matches.map(lesson => ({ lesson, run: getLessonProgress(data, lesson.id) }));
+  const available = matches.filter(lesson => canStartLesson(subject, lesson.id));
+  const progress = available.map(lesson => ({ lesson, run: getLessonProgress(data, lesson.id) }));
   const unfinished = progress.filter(item => item.run && !item.run.isFinished);
   unfinished.sort((a, b) => (b.run.updatedAt ?? 0) - (a.run.updatedAt ?? 0));
-  return unfinished[0]?.lesson ?? matches.find(item => item.topicId === source.topicId) ?? matches[0];
+  return unfinished[0]?.lesson ?? available.find(item => item.topicId === source.topicId) ?? available[0] ?? matches[0];
 }
 
 // Commit the grade and its destination together only after the new curriculum loads.
@@ -269,14 +293,18 @@ export function openSubject(subjectKey) {
 }
 
 // Store the reward and the corresponding question state in one localStorage write.
-export function saveSession(snapshot, answer = null) {
+export function saveSession(snapshot, course, answer = null) {
   const { grade, lessonId, subjectKey, isFinished } = snapshot;
-  if (grade !== state.studentGrade) return;
+  if (grade !== state.studentGrade || !canStartLesson(course, lessonId)) return;
   state.activeLesson = lessonId;
   state.activeSubject = subjectKey;
   state.sessions[lessonId] = snapshot;
-  if (isFinished && !state.completedLessons.includes(lessonId)) {
-    state.completedLessons.push(lessonId);
+  if (isFinished) {
+    const { key, current, count } = lessonPath(course);
+    if (current?.id === lessonId) {
+      state.orderedLessons[key] = course.lessons.slice(0, count + 1).map(lesson => lesson.id);
+    }
+    if (!state.completedLessons.includes(lessonId)) state.completedLessons.push(lessonId);
   }
   if (!answer) {
     saveStateToStorage(state);
@@ -365,6 +393,7 @@ export function getLessonProgress(gradeData, lessonId) {
   const run = state.sessions[lessonId];
   const questions = gradeData.questionBank[lessonId];
   if (!run || run.grade !== gradeData.grade || run.version !== gradeData.version ||
+      !gradeData.subjects[run.subjectKey]?.lessons?.some(lesson => lesson.id === lessonId) ||
       run.lessonId !== lessonId || !Array.isArray(run.rewards) || run.rewards.length !== questions?.length ||
       !Number.isInteger(run.currentIndex) || !questions[run.currentIndex] ||
       !Number.isInteger(run.attempts) || run.attempts < 0 || run.attempts > 3 ||

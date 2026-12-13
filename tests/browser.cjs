@@ -18,7 +18,7 @@ async function main() {
       : 'https://namnguyen2107n.github.io/FUNLEARN/';
     console.log(root);
     await page.goto(root);
-    assert.match(await page.innerText('#screen-start footer'), /FL-20261213\.3/);
+    assert.match(await page.innerText('#screen-start footer'), /FL-20261213\.4/);
 
     const click = selector => page.locator(selector).click();
     const action = name => click('[data-action=' + name + ']:visible');
@@ -46,10 +46,30 @@ async function main() {
     const noOverflow = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     const reload = async () => { await page.reload(); await page.waitForSelector('#ex-prompt:visible'); };
     const first = 'toan-g3-w1';
+    const available = async container => {
+      await page.waitForSelector('#' + container + ' button:visible');
+      return page.locator('#' + container + ' button[data-lesson-id]:enabled').evaluateAll(
+        buttons => buttons.map(button => button.dataset.lessonId));
+    };
+    const seedHistory = async ids => {
+      // Returning learner fixture, isolated in this test's browser context.
+      await page.evaluate(completed => {
+        const key = 'funlearn_app_state_v3';
+        const state = JSON.parse(localStorage.getItem(key));
+        state.completedLessons.push(...completed);
+        localStorage.setItem(key, JSON.stringify(state));
+      }, ids);
+      await page.reload();
+    };
     await page.goto(root + 'prototype_math_and_learn.html');
     await page.waitForURL(root + 'index.html');
     await action('login');
     await click('[data-subject=toan]');
+    assert.deepEqual(await available('subpage-lessons-list'), [first]);
+    assert.equal(await page.locator('#subpage-lessons-list button:disabled').count(), 4);
+    await home();
+    await action('open-skills');
+    assert.deepEqual(await available('lesson-progress'), [first, 'tv-g3-b1', 'eng-g3-u1']);
     await open(first);
     assert.doesNotMatch(await read('summary-modal-example'), /345|428|773/);
     await action('start-quiz-from-summary');
@@ -127,12 +147,29 @@ async function main() {
     assert.equal((await run()).attempts, 1);
     assert.equal(await read('ex-counter-label'), 'Câu 2 / 4');
     await shot('khoi-phuc');
+    await home();
+    await action('open-practice');
+    assert.deepEqual(await available('practice-hub-dynamic-cards'), ['toan-g3-w2', 'tv-g3-b1', 'eng-g3-u1']);
+    await home();
+    await click('[data-subject=toan]');
+    assert.deepEqual(await available('subpage-lessons-list'), [first, 'toan-g3-w2']);
+    await start(first);
     console.log('TC09, TC15 and new run passed');
 
     await grade(4);
     assert.ok(await page.isVisible('#screen-subject-detail'));
     assert.match(await read('subpage-title'), /Toán.*4/);
     assert.match(await read('grade-notice'), /chưa có bài cùng chủ đề/);
+    assert.deepEqual(await available('subpage-lessons-list'), ['toan-g4-w1']);
+    await grade(5);
+    await start('toan-g5-w1');
+    await grade(4);
+    assert.match(await read('grade-notice'), /đang khóa.*Tuần 01/);
+    assert.deepEqual(await available('subpage-lessons-list'), ['toan-g4-w1']);
+    console.log('Fresh profile, replay, progress, practice and cross-grade locks passed.');
+    await home();
+    await seedHistory(['toan-g4-w1', 'toan-g4-w2', 'toan-g4-w3', 'toan-g4-w4']);
+    await click('[data-subject=toan]');
     await start('toan-g4-w5');
     await shot('lop-4');
     await grade(5);
@@ -182,6 +219,7 @@ async function main() {
     await action('open-badges');
     assert.equal(await page.locator('#badges-grid-container > *').count(), 4);
     await home();
+    await seedHistory(['toan-g5-w1', 'tv-g4-b1', 'tv-g4-b2', 'eng-g3-u1', 'eng-g3-u2', 'eng-g3-u3']);
     await grade(5);
     await click('[data-subject=toan]');
     await start('toan-g5-w2');
@@ -241,7 +279,12 @@ async function main() {
     await next();
     await choose('F');
     await next();
-    await action('finish-completion-to-home');
+    await action('next-lesson');
+    assert.match(await read('summary-modal-title'), /Unit 02/);
+    await action('close-summary');
+    assert.deepEqual(await available('subpage-lessons-list'), ['eng-g5-u1', 'eng-g5-u2']);
+    await noOverflow();
+    await home();
     await grade(4);
     await click('[data-subject=tieng-anh]');
     await start('eng-g4-u1');
@@ -263,7 +306,7 @@ async function main() {
     await page.waitForSelector('[data-action=retry-grade]:visible');
     assert.match(await read('practice-hub-grade-badge'), /Khối 5/);
     await action('retry-grade');
-    await start('toan-g4-w1');
+    await start('toan-g4-w5');
     await noOverflow();
     console.log('Accessibility preferences and curriculum failure/retry passed.');
     await home();
@@ -286,6 +329,21 @@ async function main() {
     await page.waitForFunction(() => document.querySelector('#summary-grades [aria-pressed=true]').dataset.grade === '5');
     assert.match(await read('summary-modal-title'), /Grade 5/);
     console.log('Out-of-order loading and completed lesson protection passed.');
+    // A pre-update session may point directly at a lesson beyond the first gap.
+    await page.evaluate(() => {
+      const key = 'funlearn_app_state_v3';
+      const state = JSON.parse(localStorage.getItem(key));
+      state.studentGrade = 4;
+      state.activeLesson = 'toan-g4-w5';
+      state.completedLessons = state.completedLessons.filter(id => !id.startsWith('toan-g4-'));
+      delete state.orderedLessons;
+      localStorage.setItem(key, JSON.stringify(state));
+    });
+    await page.reload();
+    assert.deepEqual(await available('subpage-lessons-list'), ['toan-g4-w1']);
+    assert.match(await read('grade-notice'), /đang khóa.*Tuần 01/);
+    assert.ok(await page.evaluate(() => JSON.parse(localStorage.getItem('funlearn_app_state_v3')).sessions['toan-g4-w5']));
+    console.log('Locked session restore preserved the prior run.');
     assert.deepEqual(errors, []);
     console.log('Mobile, fractions, Vietnamese capitalization, English, badges passed.');
   } finally {
